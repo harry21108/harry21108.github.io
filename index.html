@@ -6763,7 +6763,10 @@
             let ranges = [], score = 0, ok = true;
             for (let i = 0; i < 2; i++) {
                 let d = data[i];
-                let span = Math.max(d.max - d.min, Math.abs(d.max) * 0.08, 1);
+                let span = Math.max(d.max - d.min, Math.abs(d.max) * 0.08);
+                // bak243：去掉绝对下限 1 —— 单位升档后量级可能小于 1（中文亿吨 0.9~1.15、英文 Mt 0.35~0.55），
+                // 绝对下限会把跨度撑成 1，柱高被压在底部；仅在退化数据（全 0 或全负）时兜底为 1。
+                if (!(span > 0)) span = 1;
                 let step = niceCeil(span / N);
                 let mn = (typeof ax[i].min === 'number' && isFinite(ax[i].min))
                     ? ax[i].min : Math.floor(d.min / step) * step;
@@ -7771,6 +7774,12 @@
      * 未显式设置非求和聚合时原样求和，既有行为不变。
      */
     function reducePeriodCell(entries, config) {
+        // 空桶 = 该期次×该年在事实表里没有有效数据（值为空），不是 0。
+        // 事实表"只有空、没有 0"时，若把空桶按 sum 归约成 0，会混进同期统计：
+        // 例如某月只有 1 个年份有真值、其余年份为空，vals 会变成 [0,0,0,0,真值]，
+        // 中位数被压成 0（用户反馈：中位线突然显示 0.00），而不是按旧行为留空断线。
+        // 与 aggregateCellValues 对空数组返回 null 的口径保持一致。
+        if (!entries || entries.length === 0) return null;
         let aggFields = (config && !isRateColumn(config.yField)) ? getAggregateFields(config) : [];
         if (aggFields.length === 0) {
             let sum = 0;
@@ -11915,7 +11924,7 @@
                     axisLabel: Object.assign({}, axisLabelConfig, { formatter: (v) => (v === null || v === undefined || isNaN(v)) ? '' : (formatY2AxisTick(Number(v), null, window.currentLang === 'en') + y2UnitTxt) })
                 });
                 // 面积+折线组合图：次轴折线与主系列面积同用平滑曲线，避免一条弯、一条直的视觉割裂
-                let y2ObjVirtual = { name: y2Name, type: 'line', yAxisIndex: 1, data: finalY2Data, connectNulls: false, symbol: 'none', showSymbol: false, symbolSize: 0, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
+                let y2ObjVirtual = { tooltip: { valueFormatter: (v) => formatChartNumber(adaptAxisValueToUnit(v, unitY2, isEn), null, config.digits) }, name: y2Name, type: 'line', yAxisIndex: 1, data: finalY2Data, connectNulls: false, symbol: 'none', showSymbol: false, symbolSize: 0, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
                 if (config.type === 'area-line') y2ObjVirtual.smooth = true;
                 seriesList.push(y2ObjVirtual);
             } else if(isComboChartType(config.type)) {
@@ -11960,7 +11969,7 @@
                 let y2SeriesNamePlain = getMetricDisplayNameOverride(config, 'y2') || getMappedValue(config.yField2, window.currentLang);
                 y2SeriesRef.name = y2SeriesNamePlain;
                 // 面积+折线组合图：次轴折线同样平滑（柱状+折线组合保持原样不动）
-                let y2ObjPlain = { name: y2SeriesNamePlain, type: 'line', yAxisIndex: 1, data: finalY2Data, connectNulls: false, symbol: 'none', showSymbol: false, symbolSize: 0, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
+                let y2ObjPlain = { tooltip: { valueFormatter: (v) => formatChartNumber(adaptAxisValueToUnit(v, unitY2, isEn), null, config.digits) }, name: y2SeriesNamePlain, type: 'line', yAxisIndex: 1, data: finalY2Data, connectNulls: false, symbol: 'none', showSymbol: false, symbolSize: 0, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
                 if (config.type === 'area-line') y2ObjPlain.smooth = true;
                 seriesList.push(y2ObjPlain);
             }
@@ -12463,13 +12472,23 @@
         try {
             let valsS = [];
             let stackSumsS = {};
+            // bak243：区间带/±1σ 带的 lower 是定位偏移、upper 存的是带宽，都不是真实数据值，
+            // 不能参与 niceMin（否则轴被钉到 0、下方空白过多）。与主图 alignDualAxisTicks 同款判断。
+            let bandStacksS = new Set();
+            seriesList.forEach(s => {
+                if (s && (s.name === HIST_RANGE_LOWER || s.name === STAT_BAND_LOWER) && s.stack) bandStacksS.add(s.stack);
+            });
             seriesList.forEach(s => {
                 if (!s || !Array.isArray(s.data)) return;
                 let isBandLower = (s.name === HIST_RANGE_LOWER || s.name === STAT_BAND_LOWER);
+                let isBandPart = isBandLower || (s.stack && bandStacksS.has(s.stack));
+                // bak244：lower 是带子的真实下沿位置，必须纳入 Y 轴下限计算；upper 存的是带宽，继续跳过。
+                // lower 虽带技术性 stack，但不能进 stackSumsS，否则位置值会被带宽加厚。
+                if (isBandPart && !isBandLower) return;
                 s.data.forEach((d, i) => {
                     let v = (d && typeof d === 'object') ? d.value : d;
                     if (typeof v !== 'number' || isNaN(v)) return;
-                    if (isBandLower || !s.stack) valsS.push(v);
+                    if (!s.stack || isBandLower) valsS.push(v);
                     else {
                         if (!stackSumsS[s.stack]) stackSumsS[s.stack] = [];
                         stackSumsS[s.stack][i] = (stackSumsS[s.stack][i] || 0) + v;
