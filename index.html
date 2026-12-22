@@ -3505,16 +3505,23 @@
         // bak222：图表级显式小数位优先；option 上也留下标记供嵌入页/下载图继承
         let userDigits = (forcedDigits === 0 || forcedDigits === 1 || forcedDigits === 2) ? forcedDigits : null;
         option.__digitsOverride = userDigits;
-        let axes = Array.isArray(option.yAxis) ? option.yAxis : (option.yAxis ? [option.yAxis] : []);
-        axes.forEach((ya, yi) => {
-            if (!ya || typeof ya !== 'object') return;
-            let digits = (userDigits !== null) ? userDigits : axisTickDigits(option, ya, yi);
-            ya.axisLabel = ya.axisLabel || {};
-            ya.axisLabel.__uniformDigits = digits;
-            let prev = ya.axisLabel.formatter;
+        let applyOne = (ax, yi) => {
+            if (!ax || typeof ax !== 'object') return;
+            let digits = (userDigits !== null) ? userDigits : axisTickDigits(option, ax, yi);
+            ax.axisLabel = ax.axisLabel || {};
+            ax.axisLabel.__uniformDigits = digits;
+            let prev = ax.axisLabel.formatter;
             let base = (prev && Object.prototype.hasOwnProperty.call(prev, '__uniformBaseFormatter'))
                 ? prev.__uniformBaseFormatter : prev;
-            ya.axisLabel.formatter = formatAxisLabelDigits(base, digits, isEn);
+            ax.axisLabel.formatter = formatAxisLabelDigits(base, digits, isEn);
+        };
+        let axes = Array.isArray(option.yAxis) ? option.yAxis : (option.yAxis ? [option.yAxis] : []);
+        axes.forEach((ya, yi) => applyOne(ya, yi));
+        // bak247：横向条形图数值轴在 xAxis（type=value/log），与原 yAxis 同口径统一小数位；
+        // 纵向图 xAxis 是 category，type 不符自动跳过，不受影响。
+        let xaxes = Array.isArray(option.xAxis) ? option.xAxis : (option.xAxis ? [option.xAxis] : []);
+        xaxes.forEach(xa => {
+            if (userDigits !== null && xa && (xa.type === 'value' || xa.type === 'log')) applyOne(xa, 0);
         });
         return option;
     }
@@ -17145,7 +17152,7 @@ function generateChartEmbedCode(chartId) {
                 // bak138：分析图表在嵌入页同样不保留旋转标签（containLabel:false 时旋转标签会溢出画布被裁）
                 if (isAnalysisChartType(config.type)) xa.axisLabel.rotate = 0;
                 let isNumeric = !xa.type || xa.type === 'value' || xa.type === 'log' || xa.type === 'time';
-                if (isNumeric) xa.axisLabel.formatter = buildAxisFmt(xa.name);
+                if (isNumeric) xa.axisLabel.formatter = buildAxisFmt(xa.name, false, xa.axisLabel.__uniformDigits);
             });
         }
         // 嵌入页 dataZoom slider：与仪表盘同款（ECharts 默认浅灰样式，不覆盖 brand-red handle）；
@@ -17572,7 +17579,7 @@ function applyFmt2(opt) {
       if (!xa) return;
       xa.axisLabel = Object.assign({}, xa.axisLabel || {}, { fontFamily: EMBED_FONT_FAMILY, fontSize: 14, hideOverlap: true, color: '#374151' });
       let isNumeric = !xa.type || xa.type === 'value' || xa.type === 'log' || xa.type === 'time';
-      if (isNumeric) xa.axisLabel.formatter = buildAxisFmt(xa.name);
+      if (isNumeric) xa.axisLabel.formatter = buildAxisFmt(xa.name, false, xa.axisLabel.__uniformDigits);
     });
   }
   if (Array.isArray(opt.legend)) {
