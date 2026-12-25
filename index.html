@@ -751,6 +751,12 @@
         <div class="gs-pane" id="pane_summary">
             <div class="form-group">
                 <label class="footer-switch">
+                    <input type="checkbox" id="gSummaryEnabled" style="flex:0 0 auto; width:auto; height:auto; padding:0; margin:0;">
+                    <span id="summaryEnabledLabel" style="flex:0 1 auto; min-width:0; text-align:left;">在看板顶部显示全盘综述（中英文均生效）</span>
+                </label>
+            </div>
+            <div class="form-group">
+                <label class="footer-switch">
                     <input type="checkbox" id="gFooterEnabled" style="flex:0 0 auto; width:auto; height:auto; padding:0; margin:0;">
                     <span id="footerEnabledLabel" style="flex:0 1 auto; min-width:0; text-align:left;">在看板底部显示页脚（中英文均生效）</span>
                 </label>
@@ -1006,6 +1012,15 @@
                 </div>
             </div>
         </div>
+        <div class="form-row" data-page-node-id="kpiUnitRow">
+            <div class="form-group" data-page-node-id="kpiUnitGrp">
+                <label>主度量自定义单位 <span style="font-weight:400; color:#6B7280; font-size:11px;">（显示在卡片主值与变化量旁，留空用默认；中文单位驱动换算/升档，英文单位仅覆盖显示）</span></label>
+                <div style="display:flex; gap:6px;">
+                    <input type="text" id="kpiUnitZh" placeholder="中文单位，如 千吨" style="flex:1 1 50%; min-width:0;">
+                    <input type="text" id="kpiUnitEn" placeholder="English unit, e.g. kt" style="flex:1 1 50%; min-width:0;">
+                </div>
+            </div>
+        </div>
         <div class="form-group" style="display:flex; align-items:center; gap: 16px; padding: 4px 0; margin-bottom: 14px;" data-page-node-id="2Dqy6eQnMszG4Rj0UE6K9V">
             <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:12.5px; font-weight:600;" title="优先读取Excel已有环比列，无时自动计算" data-page-node-id="n36y5ZDS62Qyt1LjOTGMM2">
                 <input type="checkbox" id="kpiShowMoM" style="width:auto;" data-page-node-id="h1Av3j2Ur21SFk7UIG3BmI"> 显示环比 (MoM)
@@ -1170,6 +1185,15 @@
                 </div>
             </div>
         </div>
+        <div class="form-row" data-page-node-id="metricNameRow02">
+            <div class="form-group" data-page-node-id="metricNameUnitGrp">
+                <label>主度量自定义单位 <span style="font-weight:400; color:#6B7280; font-size:11px;">（显示在 Y 轴与悬停，留空用默认；填写后维度取值里的同款括号单位会自动隐藏）</span></label>
+                <div style="display:flex; gap:6px;">
+                    <input type="text" id="chartYUnitZh" placeholder="中文单位，如 元/吨" style="flex:1 1 50%; min-width:0;">
+                    <input type="text" id="chartYUnitEn" placeholder="English unit, e.g. Yuan/t" style="flex:1 1 50%; min-width:0;">
+                </div>
+            </div>
+        </div>
         <div class="form-row" style="flex-wrap:wrap;" data-page-node-id="U4fPescDRogELsK8gtGUbq">
             <div class="form-group" style="flex: 0 0 200px;" data-page-node-id="QOHOdRG3yqEo4esDE8r5yd">
                 <label data-page-node-id="lD10rGQSFRtM8Up9fgTGT0">时间过滤范围</label>
@@ -1205,6 +1229,14 @@
                         <span id="chartMaPeriodLabel" style="font-size:11.5px; color:#374151;" data-page-node-id="pZRo1q8O33pHmmR2O4ZAPG">移动期数</span>
                         <input type="number" id="chartMaPeriods" min="2" max="36" step="1" value="3" style="width:60px; padding:3px 6px; font-size:12px;" data-page-node-id="5KSFqICh683OxqbGMzkENW">
                         <span id="chartMaPeriodUnit" style="font-size:11.5px; color:#6B7280;" data-page-node-id="1f5l7AMdUedZ9An4BK2t4e">期</span>
+                    </div>
+                    <div id="chartMaStyleGroup" style="display:none; align-items:center; gap:4px;">
+                        <span id="chartMaStyleLabel" style="font-size:11.5px; color:#374151;">呈现方式</span>
+                        <select id="chartMaStyleSel" style="padding:3px 6px; font-size:12px;">
+                            <option value="overlay">辅助虚线</option>
+                            <option value="only">仅显示移动平均</option>
+                            <option value="focus">突出移动平均 (日度值为辅)</option>
+                        </select>
                     </div>
                     <div id="chartHistYearsGroup" style="display:none; align-items:center; gap:4px; flex-wrap:wrap;" data-page-node-id="ULEuhpHz4GEoTcKjojylSc">
                         <span id="chartHistYearsLabel" style="font-size:11.5px; color:#374151;" data-page-node-id="FRMbvlnV0144tzcCzTiGXI">历史年数</span>
@@ -1342,7 +1374,7 @@
     let modelRelationships = [];
 
     let uiText = {
-        zh: { source: "来源：中国煤炭资源网", others: "其它", rangeLabel: "历史区间带", flat: "持平", all: "全部 (All)", edit: "编辑", delete: "删除", duplicate: "复制", enlarge: "放大", landscape: "横屏", close: "关闭", fullscreen: "全屏", download: "下载", copyImage: "复制图片", copyOk: "图片已复制到剪贴板", copyFail: "复制失败，已改为直接下载图片", embed: "嵌入代码", embedCopied: "已复制嵌入代码，可粘贴到其它平台", embedCopiedFailed: "复制失败，请手动选择", globalSlicerLabel: "添加全局非数值筛选器 (切片器)", addBtn: "添加", resetGlobal: "重置全局筛选", applyRefresh: "应用并刷新全盘", unitMapTitle: "数值单位换算（按源单位语言定向）", unitMapHint: "自动识别事实表表头括号内的单位，并按单位本身的语言只给出一行换算：中文源单位（如 万吨、亿千瓦时）设置「英文界面」的显示单位与换算；英文源单位（如 Kt、Mtpa、RMB/t）设置「中文界面」的显示单位与换算（显示值 = 原值 ÷ 数值 或 × 数值）。留空 = 该单位不换算，界面显示原文原值。系统不自动翻译单位名，写法与换算完全由填写内容决定。", unitMapAddBtn: "＋ 添加单位", changeTermTitle: "变化方向术语（分析图表）", changeTermHint: "帕累托/瀑布等分析图的「增加/减少」标签。默认按字段名自动判定：价格→上涨/下跌，库存→累库/去库，产量→增产/减产，其余→增加/减少。下方「全盘默认」可一键指定；也可按字段单独覆盖（键填事实表原始列名）。中英文自动对应，随模板保存。", changeTermAddBtn: "＋ 添加字段", changeTermGlobal: "全盘默认", changeTermAuto: "自动判定", changeTermField: "字段名（与表头一致）", globalSourceLabel: "图表来源 (支持双语自定义配置 - 全盘默认)", globalSourceHint: "全盘默认来源，图表未单独设置时显示此文案；留空则回退系统默认。", maUnitSuffix: "期", periodUnitMonth: "月", periodUnitDay: "日", periodUnitWeek: "周", periodUnitQuarter: "季度", periodUnitYear: "年", maPeriodLabel: "移动期数", histYearsLabel: "历史年数", histYearsHint: "年 (从最新年份往前推)", chartAnalyticsNone: "无", chartAnalyticsMA: "移动平均线", chartAnalyticsHistRange: "历史同期区间带",
+        zh: { source: "来源：中国煤炭资源网", others: "其它", rangeLabel: "历史区间带", flat: "持平", all: "全部 (All)", edit: "编辑", delete: "删除", duplicate: "复制", enlarge: "放大", landscape: "横屏", close: "关闭", fullscreen: "全屏", download: "下载", copyImage: "复制图片", copyOk: "图片已复制到剪贴板", copyFail: "复制失败，已改为直接下载图片", embed: "嵌入代码", embedCopied: "已复制嵌入代码，可粘贴到其它平台", embedCopiedFailed: "复制失败，请手动选择", globalSlicerLabel: "添加全局非数值筛选器 (切片器)", addBtn: "添加", resetGlobal: "重置全局筛选", applyRefresh: "应用并刷新全盘", unitMapTitle: "数值单位换算（按源单位语言定向）", unitMapHint: "自动识别事实表表头括号内的单位，并按单位本身的语言只给出一行换算：中文源单位（如 万吨、亿千瓦时）设置「英文界面」的显示单位与换算；英文源单位（如 Kt、Mtpa、RMB/t）设置「中文界面」的显示单位与换算（显示值 = 原值 ÷ 数值 或 × 数值）。留空 = 该单位不换算，界面显示原文原值。系统不自动翻译单位名，写法与换算完全由填写内容决定。", unitMapAddBtn: "＋ 添加单位", changeTermTitle: "变化方向术语（分析图表）", changeTermHint: "帕累托/瀑布等分析图的「增加/减少」标签。默认按字段名自动判定：价格→上涨/下跌，库存→累库/去库，产量→增产/减产，其余→增加/减少。下方「全盘默认」可一键指定；也可按字段单独覆盖（键填事实表原始列名）。中英文自动对应，随模板保存。", changeTermAddBtn: "＋ 添加字段", changeTermGlobal: "全盘默认", changeTermAuto: "自动判定", changeTermField: "字段名（与表头一致）", globalSourceLabel: "图表来源 (支持双语自定义配置 - 全盘默认)", globalSourceHint: "全盘默认来源，图表未单独设置时显示此文案；留空则回退系统默认。", maUnitSuffix: "期", periodUnitMonth: "月", periodUnitDay: "日", periodUnitWeek: "周", periodUnitQuarter: "季度", periodUnitYear: "年", maPeriodLabel: "移动期数", maStyleLabel: "呈现方式", maStyleOverlay: "辅助虚线", maStyleOnly: "仅显示移动平均", maStyleFocus: "突出移动平均 (日度值为辅)", histYearsLabel: "历史年数", histYearsHint: "年 (从最新年份往前推)", chartAnalyticsNone: "无", chartAnalyticsMA: "移动平均线", chartAnalyticsHistRange: "历史同期区间带",
             chartAnalyticsAvg: "平均线", chartAnalyticsMedian: "中位线", chartAnalyticsMax: "最大值线", chartAnalyticsMin: "最小值线",
             chartAnalyticsP25: "P25 分位线", chartAnalyticsP75: "P75 分位线", chartAnalyticsStd: "±1σ 标准差带", chartAnalyticsTrend: "线性趋势线", chartAnalyticsTarget: "目标线", targetValueLabel: "目标值",
             periodUnitMonthSg: "月", periodUnitDaySg: "日", periodUnitWeekSg: "周", periodUnitQuarterSg: "季度", periodUnitYearSg: "年",
@@ -1352,7 +1384,7 @@
             lfChooseDim: "-- 选择维度 --", lfAll: "全选", lfClear: "清空", lfSearchPh: "搜索取值...",
             lfAggregate: "聚合显示", lfSeparate: "分别展示", lfNotSelected: "未选择", lfPickDim: "请先选择维度", lfAggTip: "多个取值的聚合方式", lfDelTip: "删除该筛选行",
             aggSum: "求和", aggAvg: "平均", aggMax: "最大", aggMin: "最小", aggCount: "计数" },
-        en: { source: "Source: Sxcoal", others: "Other", rangeLabel: "Hist Range Area", flat: "Flat", all: "All", edit: "Edit", delete: "Delete", duplicate: "Copy", enlarge: "Enlarge", landscape: "Landscape", close: "Close", fullscreen: "Fullscreen", download: "Download", copyImage: "Copy Image", copyOk: "Image copied to clipboard", copyFail: "Copy failed; image downloaded instead", embed: "Embed Code", embedCopied: "Embed code copied. Paste it into other platforms.", embedCopiedFailed: "Copy failed; please select manually.", globalSlicerLabel: "Add Global Non-numeric Filter (Slicer)", addBtn: "Add", resetGlobal: "Reset Global Filters", applyRefresh: "Apply & Refresh", unitMapTitle: "Unit Mapping (one direction per source unit)", unitMapHint: "Units in fact-table headers are auto-detected. Only one mapping row is offered, based on the language of the source unit: Chinese source units (e.g. 万吨, 亿千瓦时) get an EN view row, English source units (e.g. Kt, Mtpa, RMB/t) get a ZH view row. Set the display unit and conversion factor (displayed value = raw ÷ factor or × factor). Leave the unit field empty to keep the original text and values. Unit names are never auto-translated; the wording and conversion are entirely up to you.", unitMapAddBtn: "＋ Add Unit", changeTermTitle: "Change Direction Terms (Analysis Charts)", changeTermHint: "Labels for the Increase/Decrease series in Pareto & Waterfall charts. Auto-detected from the field name by default: price → Rise/Fall, inventory → Stock build/draw, output → Increase/Decrease, everything else → Increase/Decrease. Use the Global default row below to force one scheme, or override individual fields (key = the raw fact-table column name). Chinese and English stay paired; saved with the template.", changeTermAddBtn: "＋ Add Field", changeTermGlobal: "Global default", changeTermAuto: "Auto-detect", changeTermField: "Field name (as in header)", globalSourceLabel: "Chart Source (Bilingual - Dashboard Default)", globalSourceHint: "Global default source shown on all charts unless a chart overrides it. Leave empty to fall back to the system default.", maUnitSuffix: "periods", periodUnitMonth: "Months", periodUnitDay: "Days", periodUnitWeek: "Weeks", periodUnitQuarter: "Quarters", periodUnitYear: "Years", maPeriodLabel: "MA Period", histYearsLabel: "Historical Years", histYearsHint: "years (counting back from the latest year)", chartAnalyticsNone: "None", chartAnalyticsMA: "Moving Average", chartAnalyticsHistRange: "Historical Range Band",
+        en: { source: "Source: Sxcoal", others: "Other", rangeLabel: "Hist Range Area", flat: "Flat", all: "All", edit: "Edit", delete: "Delete", duplicate: "Copy", enlarge: "Enlarge", landscape: "Landscape", close: "Close", fullscreen: "Fullscreen", download: "Download", copyImage: "Copy Image", copyOk: "Image copied to clipboard", copyFail: "Copy failed; image downloaded instead", embed: "Embed Code", embedCopied: "Embed code copied. Paste it into other platforms.", embedCopiedFailed: "Copy failed; please select manually.", globalSlicerLabel: "Add Global Non-numeric Filter (Slicer)", addBtn: "Add", resetGlobal: "Reset Global Filters", applyRefresh: "Apply & Refresh", unitMapTitle: "Unit Mapping (one direction per source unit)", unitMapHint: "Units in fact-table headers are auto-detected. Only one mapping row is offered, based on the language of the source unit: Chinese source units (e.g. 万吨, 亿千瓦时) get an EN view row, English source units (e.g. Kt, Mtpa, RMB/t) get a ZH view row. Set the display unit and conversion factor (displayed value = raw ÷ factor or × factor). Leave the unit field empty to keep the original text and values. Unit names are never auto-translated; the wording and conversion are entirely up to you.", unitMapAddBtn: "＋ Add Unit", changeTermTitle: "Change Direction Terms (Analysis Charts)", changeTermHint: "Labels for the Increase/Decrease series in Pareto & Waterfall charts. Auto-detected from the field name by default: price → Rise/Fall, inventory → Stock build/draw, output → Increase/Decrease, everything else → Increase/Decrease. Use the Global default row below to force one scheme, or override individual fields (key = the raw fact-table column name). Chinese and English stay paired; saved with the template.", changeTermAddBtn: "＋ Add Field", changeTermGlobal: "Global default", changeTermAuto: "Auto-detect", changeTermField: "Field name (as in header)", globalSourceLabel: "Chart Source (Bilingual - Dashboard Default)", globalSourceHint: "Global default source shown on all charts unless a chart overrides it. Leave empty to fall back to the system default.", maUnitSuffix: "periods", periodUnitMonth: "Months", periodUnitDay: "Days", periodUnitWeek: "Weeks", periodUnitQuarter: "Quarters", periodUnitYear: "Years", maPeriodLabel: "MA Period", maStyleLabel: "MA Style", maStyleOverlay: "Auxiliary dashed", maStyleOnly: "MA only", maStyleFocus: "Emphasize MA (daily as background)", histYearsLabel: "Historical Years", histYearsHint: "years (counting back from the latest year)", chartAnalyticsNone: "None", chartAnalyticsMA: "Moving Average", chartAnalyticsHistRange: "Historical Range Band",
             chartAnalyticsAvg: "Average", chartAnalyticsMedian: "Median", chartAnalyticsMax: "Max", chartAnalyticsMin: "Min",
             chartAnalyticsP25: "P25", chartAnalyticsP75: "P75", chartAnalyticsStd: "±1σ Band", chartAnalyticsTrend: "Linear Trend", chartAnalyticsTarget: "Target", targetValueLabel: "Target Value",
             periodUnitMonthSg: "Month", periodUnitDaySg: "Day", periodUnitWeekSg: "Week", periodUnitQuarterSg: "Quarter", periodUnitYearSg: "Year",
@@ -1410,6 +1442,8 @@
         dashTitleZh: '煤炭与工业数据动态分析', dashTitleEn: 'Coal & Industrial Market Analytics',
         dashMetaZh: '中国煤炭资源网数据看板', dashMetaEn: 'Sxcoal Data Dashboard',
         dashSummaryZh: '', dashSummaryEn: '',
+        // bak258：全盘综述显示开关（与页脚总开关独立；false 时仪表盘顶部不显示综述）
+        summaryEnabled: true,
         dateRange: { active: false, start: '', end: '' },
         // 第六十一轮：数据卡片期次文本全盘默认（双语）。空串 = 跟随数据自动生成（最新一期→最新期次颗粒度；当年累计→年初至最新）
         kpiPeriodText: { latestZh: '', latestEn: '', ytdZh: '', ytdEn: '' },
@@ -3526,6 +3560,174 @@
         return option;
     }
 
+    // ============================================================
+    // bak250：维度取值里的内嵌括号单位 —— 显示层剥离
+    // ------------------------------------------------------------
+    // 事实表某些字段的取值本身带单位（如 "Yulin 5800 (Yuan/t)"、
+    // "Datong 5500 FOB (Yuan/t)"），图例 / 坐标轴 / 筛选候选里每条都
+    // 重复一遍单位，很占地方。这里只剥离"系统认得出是单位"的括号：
+    //   ① 内置可折算/升档的量纲单位族（质量/货币/电力/单价…）
+    //   ② 全局设置「数值单位双语映射」里已配置的、计算字段里已声明的单位
+    //   ③ 图表级「主度量自定义单位」里用户自己填的（中英文任一）
+    // 其余括号（"(Total)"、"(Grade A)"、"(Other)" 等）原样保留，
+    // 避免误伤维度取值本身的语义。
+    // 原始数据与筛选匹配口径不变：匹配时两边都按"剥离后"的显示名比较。
+    // ============================================================
+    const SXCOAL_KNOWN_UNITS = [
+        // 质量
+        'kg', '千克', 'g', '克', 't', '吨', 'kt', '千吨', 'mt', '万吨',
+        'gt', '亿吨', 'tt', '万亿吨',
+        // 货币
+        '元', '万元', '亿元', '万亿元', '美元', '万美元', '亿美元', '万亿美元',
+        '日元', '万日元', '亿日元', 'rmb', 'cny', 'usd', 'usd mn', 'usd bn', 'usd tn',
+        'jpy', 'jpy mn', 'jpy bn', 'jpy tn',
+        // 电力 / 能量
+        '千瓦时', '万千瓦时', '亿千瓦时', '万亿千瓦时', 'wh', 'kwh', 'mwh', 'gwh', 'twh', 'pwh',
+        'kcal', 'mj', 'gj',
+        // 单价 / 比率
+        '元/吨', '美元/吨', '日元/吨', '元/万吨', '美元/万吨', '元/kg', '美元/kg',
+        '元/m3', '美元/m3', '元/件', 'rmb/t', 'usd/t', 'jpy/t', '%', '个百分点', 'bcf'
+    ];
+    const SXCOAL_KNOWN_UNIT_SET = new Set(SXCOAL_KNOWN_UNITS.map(u => u.replace(/\s+/g, '').toLowerCase()));
+    // 复合单价单位（元/吨、Yuan/t、kcal/kg…）：两侧都是已知量纲词才认定，
+    // 避免把 "(内销/出口)"、"(A/B)" 这类正常括号误当单位剥掉。
+    const SXCOAL_PER_UNIT_PAIRS = [
+        ['元', '吨'], ['美元', '吨'], ['日元', '吨'], ['元', '万吨'], ['美元', '万吨'],
+        ['元', 'kg'], ['美元', 'kg'], ['元', 'm3'], ['美元', 'm3'], ['元', '件'],
+        ['rmb', 't'], ['usd', 't'], ['jpy', 't'], ['rmb', 'mt'], ['usd', 'mt'],
+        ['yuan', 't'], ['rmb', 'ton'], ['usd', 'ton'], ['yuan', 'ton'],
+        ['kcal', 'kg'], ['mj', 'kg'], ['gj', 't'], ['usd', 'm3'], ['rmb', 'm3']
+    ];
+    const SXCOAL_PER_UNIT_SET = new Set(SXCOAL_PER_UNIT_PAIRS.map(p => (p[0] + '/' + p[1]).toLowerCase()));
+    // 用户在图表里声明过的自定义单位（全局登记，任何上下文都能识别为"单位"）
+    const SXCOAL_USER_UNIT_TOKENS = new Set();
+
+    function registerChartUnitTokens(cfg) {
+        try {
+            if (!cfg) return;
+            [cfg.yUnitZh, cfg.yUnitEn].forEach(u => {
+                let t = String(u == null ? '' : u).trim();
+                if (t) SXCOAL_USER_UNIT_TOKENS.add(t.replace(/\s+/g, '').toLowerCase());
+            });
+        } catch (e) {}
+    }
+
+    // 括号内容是否是"系统认得的单位"
+    function isStrippableUnitToken(tok) {
+        let t = String(tok == null ? '' : tok).trim();
+        if (!t) return false;
+        let norm = t.replace(/\s+/g, '').toLowerCase();
+        if (SXCOAL_USER_UNIT_TOKENS.has(norm)) return true;
+        if (SXCOAL_KNOWN_UNIT_SET.has(norm)) return true;
+        if (SXCOAL_PER_UNIT_SET.has(norm)) return true;
+        try {
+            let map = (dashboardConfig && dashboardConfig.unitMap) || {};
+            for (let k in map) {
+                if (!Object.prototype.hasOwnProperty.call(map, k)) continue;
+                if (String(k).replace(/\s+/g, '').toLowerCase() === norm) return true;
+            }
+            let defs = (dashboardConfig && dashboardConfig.calcFields) || [];
+            for (let i = 0; i < defs.length; i++) {
+                let d = defs[i]; if (!d) continue;
+                let hit = [d.unit, d.unitEn].some(u => {
+                    let x = String(u == null ? '' : u).trim();
+                    return !!x && x.replace(/\s+/g, '').toLowerCase() === norm;
+                });
+                if (hit) return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+
+    // 剥离显示名尾部括号（bak254：不再限定"系统认得的单位"，中英文括号及其内容一律去掉）
+    // 'Yulin 5800 (Yuan/t)' → 'Yulin 5800'、'CCI 4700 FOB ($/t)' → 'CCI 4700 FOB'
+    // 整串即括号（head 空）不剥；bak256 起一律剥、不再做字段级碰撞保护（用户口径）。
+    function stripValueUnitSuffix(label) {
+        if (label === null || label === undefined) return label;
+        let s = String(label);
+        let m = s.match(/^(.*?)[（(]\s*([^（()]*?)\s*[)）]\s*$/);
+        if (!m) return s;
+        let head = m[1];
+        if (!head || !String(head).trim()) return s;
+        return String(head).replace(/\s+$/, '');
+    }
+
+    // 维度取值剥离后的显示名：翻译 → 去尾部内嵌单位括号。
+    // bak256：用户口径「括号一律剥、不要保护」——取消字段级碰撞回退，即使同一维度下
+    // 两个原始值剥离后同名也照常剥离，保证所有括号单位都去掉。
+    let __dimDisplayMapCache = new WeakMap();
+    function buildFieldDisplayMap(field, lang) {
+        let set = (typeof uniqueValuesMap !== 'undefined' && uniqueValuesMap) ? uniqueValuesMap[field] : null;
+        if (!set || typeof set.forEach !== 'function') return null;
+        let byLang = __dimDisplayMapCache.get(set);
+        if (!byLang) { byLang = Object.create(null); __dimDisplayMapCache.set(set, byLang); }
+        if (byLang[lang]) return byLang[lang];
+        let raws = [];
+        set.forEach(v => { if (typeof v === 'string') raws.push(v); });
+        let map = Object.create(null);
+        raws.forEach(v => {
+            map[v] = stripValueUnitSuffix(getMappedValue(v, lang));
+        });
+        byLang[lang] = map;
+        return map;
+    }
+
+    function getDimDisplayValue(val, lang, field) {
+        let disp = getMappedValue(val, lang);
+        if (field) {
+            let map = buildFieldDisplayMap(field, lang);
+            if (map && Object.prototype.hasOwnProperty.call(map, val)) return map[val];
+        }
+        return stripValueUnitSuffix(disp);
+    }
+
+    // bak250：图表级「自定义单位」→ 把单位当作字段名的一部分，复用既有单位推导/换算/升档管线。
+    // 例：度量字段「值」+ 自定义单位「元/吨」→ 等价于字段名「值（元/吨）」：
+    //   中文界面 Y 轴显示「元/吨」；英文界面若填了英文单位则直接用该写法，否则按既有推导显示；
+    //   单位属于可折算族（万吨→Mt、亿美元→USD mn）时，照既有口径折算与升档；
+    //   未填自定义单位时返回原字段名，既有图表行为逐字节不变。
+    function chartCustomUnitText(config, isEn) {
+        try {
+            if (!config) return '';
+            let zh = String(config.yUnitZh == null ? '' : config.yUnitZh).trim();
+            let en = String(config.yUnitEn == null ? '' : config.yUnitEn).trim();
+            if (isEn) return en || zh;
+            return zh || en;
+        } catch (e) { return ''; }
+    }
+    // 英文界面的最终单位写法：用户填了「英文单位」就直接采用（不做自动推导），
+    // 与计算字段「英文单位」框的既有口径一致（bak93）。
+    function chartUnitDisplayName(config, field, derivedUnit, isEn) {
+        try {
+            if (!config || !field) return derivedUnit;
+            if (typeof parseVirtualMetricValue === 'function' && parseVirtualMetricValue(field)) return derivedUnit;
+            if (typeof isRateColumn === 'function' && isRateColumn(field)) return derivedUnit;
+            if (typeof getCalcFieldUnitOverride === 'function' && getCalcFieldUnitOverride(field)) return derivedUnit;
+            if (isEn) {
+                let en = String(config.yUnitEn == null ? '' : config.yUnitEn).trim();
+                if (en) return en;
+            }
+            return derivedUnit;
+        } catch (e) { return derivedUnit; }
+    }
+    function chartUnitFieldName(config, field) {
+        try {
+            if (!config || !field) return field;
+            // 率列/虚拟指标（变化率、增减量）单位固定为 % / 百分点，不受自定义单位影响
+            if (typeof parseVirtualMetricValue === 'function' && parseVirtualMetricValue(field)) return field;
+            if (typeof isRateColumn === 'function' && isRateColumn(field)) return field;
+            // 计算字段自带「单位」框时以它为准（与既有优先级一致）
+            if (typeof getCalcFieldUnitOverride === 'function' && getCalcFieldUnitOverride(field)) return field;
+            // 换算按中文单位口径走（英文单位只改显示，不改数值）
+            let u = chartCustomUnitText(config, false);
+            if (!u) return field;
+            // 字段名尾部已有括号单位 → 替换而非叠加，避免出现两个括号
+            let base = String(field).replace(/[（(][^（()）]*[)）]\s*$/, '').trim();
+            if (!base) return field;
+            return base + '（' + u + '）';
+        } catch (e) { return field; }
+    }
+
     /** 第四十四轮：提取字段名的"原始单位"（括号内优先，其次关键字回退），作为全局设置里单位映射表的键 */
     function getFieldRawUnit(fieldName) {
         if (!fieldName) return '';
@@ -3947,6 +4149,9 @@
         dashboardConfig.dashSourceZh = (_gsZh.trim() === DEFAULT_SOURCE_ZH) ? '' : _gsZh.trim();
         dashboardConfig.dashSourceEn = (_gsEn.trim() === DEFAULT_SOURCE_EN) ? '' : _gsEn.trim();
         dashboardConfig.dashSummaryZh = document.getElementById('gSummaryZh').value; dashboardConfig.dashSummaryEn = document.getElementById('gSummaryEn').value;
+        // bak258：全盘综述显示开关（与页脚总开关独立）
+        let _sumChk = document.getElementById('gSummaryEnabled');
+        dashboardConfig.summaryEnabled = _sumChk ? !!_sumChk.checked : true;
         // 第六十一轮：数据卡片期次文本 —— 与当前数据自动生成的默认一致时存空串，保持"跟随数据"语义
         try {
             let _autoL = getKpiPeriodAutoDefault('latest') || {};
@@ -4733,6 +4938,9 @@
 
     function generateExecutiveSummary() {
         const box = document.getElementById('executiveSummary');
+        // bak258：独立综述开关关闭时隐藏顶部综述（内容仍生成，保证导出 meta/再次开启时正常；与页脚开关互不影响）
+        if (dashboardConfig.summaryEnabled === false) { box.style.display = 'none'; return; }
+        box.style.display = '';
         let isEn = (window.currentLang === 'en');
         
         if(isEn && dashboardConfig.dashSummaryEn) { box.innerHTML = fillSummaryTemplate(dashboardConfig.dashSummaryEn, true); return; }
@@ -5542,6 +5750,8 @@
 
     let __kpiBaseWeak = (typeof WeakMap !== 'undefined') ? new WeakMap() : null;
     function renderSingleKPI(kpi) {
+        // bak257：登记 KPI 卡片声明的自定义单位 token（维度取值里的同款括号单位随之识别）
+        try { registerChartUnitTokens(kpi); } catch (e) {}
         let explicitlyRequestedTotalKPI = hasExplicitTotalFilter(kpi.localFilters);
         let hasAggregateFiltersKPI = (kpi.localFilters || []).some(f => f.mode !== 'separate' && getLocalFilterValues(f).length > 0);
         let kpiCalcOpts = {
@@ -5607,13 +5817,17 @@
             rateBaseData = baseData;
         }
         let currentVal = calcValueForField(scopedData, kpi.field, kpi.agg, calcOpts);
+        // bak257：KPI 卡片级「主度量自定义单位」→ 以「字段名（单位）」形式复用既有单位推导/折算/升档管线，
+        // 与图表 bak250 同口径（中文单位驱动换算/升档，英文单位仅覆盖显示；率列/虚拟指标/计算字段豁免）。
+        let kpiEffField = chartUnitFieldName(kpi, kpi.field);
         // bak224：卡片级小数位按当前语言解析；旧数字配置仍中英同用
         let kpiDigits = resolveLanguageDigits(kpi.digits, isEn);
-        let displayVal = formatNumberValue(currentVal, kpi.field, isEn, kpiDigits);
-        let unitStr = extractPureUnit(kpi.field, isEn);
-        let __dispCtx = { adaptive: false, divisor: displayUnitDivisor(kpi.field, isEn) || 1, ladderFactor: 1, ladderUnit: unitStr };
+        let displayVal = formatNumberValue(currentVal, kpiEffField, isEn, kpiDigits);
+        let unitStr = extractPureUnit(kpiEffField, isEn);
+        unitStr = chartUnitDisplayName(kpi, kpi.field, unitStr, isEn);
+        let __dispCtx = { adaptive: false, divisor: displayUnitDivisor(kpiEffField, isEn) || 1, ladderFactor: 1, ladderUnit: unitStr };
         // 大额货币自适应（第十六轮）：万美元≥1亿 → 亿美元 / USD mn≥1bn → bn USD
-        let adaptiveVal = formatAdaptiveKpiValue(currentVal, kpi.field, isEn);
+        let adaptiveVal = formatAdaptiveKpiValue(currentVal, kpiEffField, isEn);
         if (adaptiveVal) {
             displayVal = adaptiveVal.text; unitStr = adaptiveVal.unit; __dispCtx.adaptive = true;
             if (kpiDigits !== null) displayVal = formatWithDigits(Number(adaptiveVal.text), isEn, kpiDigits);
@@ -5638,7 +5852,7 @@
             if (!canShowChange || v === null || v === undefined || !isFinite(v)) return '';
             let n = Math.abs(Number(v)), txt = '';
             if (__dispCtx.adaptive) {
-                let ad = formatAdaptiveKpiValue(n, kpi.field, isEn);
+                let ad = formatAdaptiveKpiValue(n, kpiEffField, isEn);
                 if (ad) txt = (kpiDigits !== null ? formatWithDigits(Number(ad.text), isEn, kpiDigits) : ad.text)
                     + (ad.unit ? ' ' + ad.unit : '');
             }
@@ -5923,7 +6137,8 @@
         let noteText = window.currentLang === 'en' ? (cConfig.noteEn || '') : (cConfig.noteZh || '');
         // 英文界面的"来源/备注"用斜体（中文保持正体，避免中文斜体难看）
         let srcItalicEn = window.currentLang === 'en' ? 'font-style:italic;' : '';
-        let noteHtml = noteText ? `<div style="text-align:left; color:#6B7280; font-size:11px; margin-bottom:4px; ${srcItalicEn}">备注: ${noteText}</div>` : '';
+        let notePrefix = window.currentLang === 'en' ? 'Note: ' : '备注: ';
+        let noteHtml = noteText ? `<div style="text-align:left; color:#6B7280; font-size:11px; margin-bottom:4px; ${srcItalicEn}">${notePrefix}${noteText}</div>` : '';
 
         // 导出态下隐藏"嵌入代码"按钮：嵌入代码本身只对有编辑权限的用户有意义，导出态下不应该暴露
         let embedBtn = window.isExportedHtml ? '' : `<button class="btn-build icon-btn" title="${uiText[window.currentLang].embed || '嵌入代码'}" onclick="copyChartEmbedCode('${cConfig.id}')">${ICONS.embed}</button>`;
@@ -6544,6 +6759,9 @@
         Object.values(chartInstances).forEach(chart => { if (chart && !chart.isDisposed()) chart.dispose(); });
         chartInstances = {};
 
+        // bak250：登记所有图表声明过的自定义单位 → 维度取值里带同款括号单位时也能被识别并隐藏
+        try { (dashboardConfig.charts || []).forEach(c => registerChartUnitTokens(c)); } catch (e) {}
+
         // 一次性拼好再赋值：原来 innerHTML += 会逐张重新解析整块 HTML，图表多时明显更慢
         let parts = [];
         dashboardConfig.charts.forEach(cConfig => { parts.push(buildChartWrapperHtml(cConfig)); });
@@ -6568,6 +6786,8 @@
     function renderSingleChart(chartId) {
         let config = dashboardConfig.charts.find(c => c.id === chartId);
         if(!config) return;
+        // bak250：登记该图表声明的自定义单位（维度取值里的同款括号单位随之隐藏）
+        try { registerChartUnitTokens(config); } catch (e) {}
         // 自动把"序号/排序辅助"类 X 字段回退为同一维度表里的显示列（幂等）
         if (typeof resolveXFieldForDisplay === 'function' && config.xField) {
             let rxf = resolveXFieldForDisplay(config.xField);
@@ -6924,11 +7144,22 @@
         if (c.m) return `${__EN_MONTH_ABBR[c.m - 1]} ${c.y}`;
         return String(c.y);
     }
+    // 维度表显示列的标签由维度表原样给出，不做期次二次改写：
+    // 年周 2026-01、月份 2026-01 都按维度表值显示，排序交给序号列，避免把 2026-01 猜成年月或年周。
+    // 事实表主日期列（dateColumn）例外，仍按既有规则英文化为 Jan 1, 2026 等。
+    function isDimensionDisplayField(field) {
+        if (!field || field === dateColumn) return false;
+        if (!Array.isArray(dimensionSheets) || !Array.isArray(modelRelationships)) return false;
+        let activeDims = {};
+        (modelRelationships || []).forEach(r => { if (r && r.active && r.dimSheet) activeDims[r.dimSheet] = true; });
+        return (dimensionSheets || []).some(d => activeDims[d.name] && Array.isArray(d.cols) && d.cols.indexOf(field) >= 0);
+    }
     // 多数标签能解析成期次时才做统一（纯维度如国家/煤种不碰）；
     // 已是英文短月格式的（字典翻译过的）parsePeriodKey 解析不出来，原样保留 —— 两种来源最终视觉一致。
     function canonicalizePeriodLabelsEn(labels, fieldHint) {
         if (window.currentLang !== 'en') return labels;
         if (!Array.isArray(labels) || !labels.length) return labels;
+        if (isDimensionDisplayField(fieldHint)) return labels;
         // 先把 "Apr 2025" / "Sep 2024" 这类英文月+年格式标准化为数字格式，便于 parsePeriodKey 识别
         let normalize = (s) => {
             if (s === null || s === undefined) return s;
@@ -8274,6 +8505,12 @@
         return Array.from(new Set(arr));
     }
     function hasChartAnalytics(config, type) { return getChartAnalytics(config).indexOf(type) >= 0; }
+    // bak259：移动平均呈现方式。overlay=辅助虚线（默认，老配置不变）/ only=仅 MA / focus=突出 MA、日度值浅灰细线
+    function getMaStyle(config) {
+        let s = (config && config.maStyle) || 'overlay';
+        return (s === 'only' || s === 'focus') ? s : 'overlay';
+    }
+    const MA_BG_LINE_COLOR = '#B7C0CC';
 
     function canOverlayHistRange(config) {
         if (!config || (!hasChartAnalytics(config, 'hist-range') && !hasChartAnalytics(config, 'seasonal-range'))) return false;
@@ -9648,7 +9885,8 @@
         //  ① Y 轴名放「单位」（万吨/Mt…）而不是度量名 → 与主图一致，且不再与图例文字重复；
         //  ② 英文界面按 enUnitDivisor 折算（内置规则 + 全局设置→单位映射 unitMap 优先）；
         //  ③ 轴刻度 / 提示框沿用主链路的 axisLabelConfig 与 formatChartNumber。
-        let unitY1 = extractPureUnit(yField, isEn) || '';
+        let unitY1 = extractPureUnit(chartUnitFieldName(config, yField), isEn) || '';
+        unitY1 = chartUnitDisplayName(config, yField, unitY1, isEn);
         let enDiv = displayUnitDivisor(yField, isEn) || 1;
         let ladderDiv = 1;
         let convUnit = (v) => (typeof v === 'number' && !isNaN(v)) ? (v / (enDiv * ladderDiv)) : v;
@@ -9731,7 +9969,7 @@
             let total = entries.reduce((s, e) => s + (e.v || 0), 0);
             let cum = 0;
             let cumArr = entries.map(e => { cum += (e.v || 0); return total ? (cum / total * 100) : 0; });
-            let labels = entries.map(e => (e.isOtherBucket) ? othersLabel : getMappedValue(e.k, lang));
+            let labels = entries.map(e => (e.isOtherBucket) ? othersLabel : getDimDisplayValue(e.k, lang, config.xField));
             let palette = getDynamicPalette(entries.length, 'nonLine');
             let cumName = isEn ? 'Cumulative %' : '累计占比';
             let opt = baseOption(labels, axisUnitName, true, cumName);
@@ -9780,7 +10018,7 @@
             sortByAbsDesc(entries, e => e.v);
             entries = foldDecreaseTail(entries, 2);
             entries = foldTopN(entries, e => e.v);
-            let labels = entries.map(e => (e.isOtherBucket) ? othersLabel : getMappedValue(e.k, lang));
+            let labels = entries.map(e => (e.isOtherBucket) ? othersLabel : getDimDisplayValue(e.k, lang, config.xField));
             let title = yLabel + ' · ' + periodLabel;
             let opt = baseOption(labels, axisUnitName, false);
             // bak138：单系列 → 与主链路单系列柱状图同款用品牌深红 #780000。
@@ -9839,8 +10077,8 @@
             }
             // category 轴自下而上绘制：反转后最大项在最上、「其它」沉底
             ents.reverse();
-            let labels2 = ents.map(e => getMappedValue(e.k, lang));
-            let subNames = sm.subVals.map(sv => getMappedValue(sv, lang));
+            let labels2 = ents.map(e => getDimDisplayValue(e.k, lang, config.xField));
+            let subNames = sm.subVals.map(sv => getDimDisplayValue(sv, lang, config.subField));
             let palette = getDynamicPalette(sm.subVals.length, 'nonLine');
             // 对称数值轴：约 6 格，取整齐步长与目标上限
             let maxAbs = 0;
@@ -9926,8 +10164,8 @@
                 ents = head.concat([{ k: othersLabel, v: tail.reduce((acc, e) => acc + e.v, 0), isOtherBucket: true }]);
             }
             // 纵向 category 轴自左向右绘制：不反转，最大项在最左、「其它」在最右
-            let labels2 = ents.map(e => getMappedValue(e.k, lang));
-            let subNames = sm.subVals.map(sv => getMappedValue(sv, lang));
+            let labels2 = ents.map(e => getDimDisplayValue(e.k, lang, config.xField));
+            let subNames = sm.subVals.map(sv => getDimDisplayValue(sv, lang, config.subField));
             let palette = getDynamicPalette(sm.subVals.length, 'nonLine');
             let maxAbs = 0;
             Object.keys(cellV).forEach(k => { let v = cellV[k]; if (v !== null && v !== undefined) maxAbs = Math.max(maxAbs, Math.abs(v)); });
@@ -9985,7 +10223,7 @@
             sortByAbsDesc(entries, e => e.v);              // 两类都按 |Δ| 降序（标准帕累托）
             entries = foldDecreaseTail(entries, 2);
             entries = foldTopN(entries, e => e.v);
-            let labels = entries.map(e => (e.isOtherBucket) ? othersLabel : getMappedValue(e.k, lang));
+            let labels = entries.map(e => (e.isOtherBucket) ? othersLabel : getDimDisplayValue(e.k, lang, config.xField));
             // bak138：拆成「正向 / 负向」两个堆叠系列 —— 每个系列一个固定颜色，
             // 图例里直接说明这两种颜色各代表什么，不再是一堆看不出规律的橙红点。
             // bak144：两个系列本来就出自同一 Y 字段，字段名前缀冗余（用户 Q1），删掉；
@@ -10057,7 +10295,7 @@
             let prevTotal = customLadder ? rawPrevTotal / totalDiv : curTotal - entries.reduce((s, e) => s + e.v, 0);
             let startLabel = isEn ? 'Start' : '期初';
             let endLabel = isEn ? 'End' : '期末';
-            let labels = [startLabel].concat(entries.map(e => (e.isOtherBucket) ? othersLabel : getMappedValue(e.k, lang))).concat([endLabel]);
+            let labels = [startLabel].concat(entries.map(e => (e.isOtherBucket) ? othersLabel : getDimDisplayValue(e.k, lang, config.xField))).concat([endLabel]);
             let placeholder = [], sTotal = [], sPos = [], sNeg = [];
             placeholder.push(0); sTotal.push(prevTotal); sPos.push(null); sNeg.push(null); // 期初
             let running = prevTotal, runningMax = Math.max(prevTotal, 0);
@@ -10775,7 +11013,7 @@
         let isEn = !!ctx.isEn;
         let rows = flowApplyTopN((ctx.chartData || ctx.scopedData || []).filter(r => r && !isTotalRow(r)), config);
         let unitName = '';
-        try { unitName = extractPureUnit(config.yField, isEn) || ''; } catch (e) {}
+        try { unitName = extractPureUnit(chartUnitFieldName(config, config.yField), isEn) || ''; } catch (e) {}
         // bak202：流向类图表（流向矩阵 / 多阶段桑基 / 气泡对比）此前完全不做单位升档，
         // Y 轴与单位标注一直停在「万吨」原单位（用户截图：气泡图 Y 轴刻度到 120,000）。
         // 这里按当前图数据的实际量级决定升档级别，数值统一折算、单位名换成目标单位，
@@ -10870,7 +11108,11 @@
         let mainRateMetric = parseVirtualMetricValue(primaryYField);
         // 第四十二轮：Y 主度量为率列差分时，单位是百分点/pp 而不是 %；
         // 增减量(::diff::) 单位沿用原字段单位（如 万吨 / Mt），而不是 %
-        let unitY1 = yMetricUnit(primaryYField, isEn);
+        // bak250：图表级自定义单位 → 以「字段名（单位）」形式复用既有单位推导/折算/升档管线
+        let yUnitField = chartUnitFieldName(config, primaryYField);
+        let unitY1 = yMetricUnit(yUnitField, isEn);
+        // bak250：英文界面填了「英文单位」就直接采用该写法（不做自动推导）
+        unitY1 = chartUnitDisplayName(config, primaryYField, unitY1, isEn);
         let unitY2 = extractPureUnit(config.yField2, isEn);
         let unitY1AxisName = unitY1, unitY2AxisName = unitY2;
         let ladderY1 = { factor: 1, unit: unitY1 }, ladderY2 = { factor: 1, unit: unitY2 };
@@ -10946,10 +11188,10 @@
             let xValOriginal = getXValue(row, config.xField);
             if(xValOriginal === '') return;
             let xKey = xValOriginal;
-            let xDisplay = getMappedValue(xValOriginal, window.currentLang);
+            let xDisplay = getDimDisplayValue(xValOriginal, window.currentLang, config.xField);
             xDisplayMap[xKey] = xDisplay;
             let realSubFields = effectiveSubFields.filter(f => f !== Y_METRIC_DIM);
-            let baseSubVal = isSub ? realSubFields.map(f => getMappedValue(row[f], window.currentLang)).join(' | ') : '';
+            let baseSubVal = isSub ? realSubFields.map(f => getDimDisplayValue(row[f], window.currentLang, f)).join(' | ') : '';
             let cellKeyD = String(xKey) + '\u0001' + baseSubVal;
             let rowIsTotal = isTotalRow(row);
 
@@ -10975,7 +11217,7 @@
                         let yValM = scopedChartYValue(row, field, cellKeyD, scopedState);
                         if (yValM === null || yValM === undefined || yValM === '' || isNaN(Number(yValM))) return;
                         let num = Number(yValM);
-                        num /= displayUnitDivisor(field, isEn);
+                        num /= displayUnitDivisor(chartUnitFieldName(config, field), isEn);
                         let wCol = (!isRateColumn(field)) ? getPriceFieldWeightColumn(field) : null;
                         if (useAggBuckets) {
                             let bk = xKey + aggKeySep + subVal;
@@ -11000,7 +11242,7 @@
                 if(!groupMap[xKey]) groupMap[xKey] = {};
                 if(yVal !== null && yVal !== undefined && yVal !== '' && !isNaN(Number(yVal))) {
                     let num = Number(yVal);
-                    num /= displayUnitDivisor(config.yField, isEn);
+                    num /= displayUnitDivisor(chartUnitFieldName(config, config.yField), isEn);
                     if (useAggBuckets) {
                         let bk = xKey + aggKeySep + subVal;
                         if (!aggBuckets[bk]) aggBuckets[bk] = [];
@@ -11023,7 +11265,7 @@
             } else {
                 if(yVal !== null && yVal !== undefined && yVal !== '' && !isNaN(Number(yVal))) {
                     let num = Number(yVal);
-                    num /= displayUnitDivisor(config.yField, isEn);
+                    num /= displayUnitDivisor(chartUnitFieldName(config, config.yField), isEn);
                     if (useAggBuckets) {
                         if (!aggBuckets[xKey]) aggBuckets[xKey] = [];
                         aggBuckets[xKey].push({ dims: aggFields.map(af => String(row[af.field])), y: num, total: rowIsTotal, w: priceWeightCol ? Number(row[priceWeightCol]) : undefined });
@@ -11400,7 +11642,9 @@
         let gridTopReserve = isLegendHiddenChart ? 26 : (isHorizontalChart ? 32 : 56);
         // bak202：饼/环/树图无数值轴，单位只能靠 tooltip 文本带出；升档后按新单位显示。
         // 中文不加千位分隔符（口径：中文数字一律 String/toFixed，不做千分位）。
-        let tooltipUnitSuffix = (config.type === 'pie' || config.type === 'ring-pie' || config.type === 'treemap')
+        // bak250：图表级自定义单位 → 悬停数值也带单位后缀（普通图型原本不带单位）。
+        let hasCustomUnit = !!(chartCustomUnitText(config, isEn));
+        let tooltipUnitSuffix = (config.type === 'pie' || config.type === 'ring-pie' || config.type === 'treemap' || hasCustomUnit)
             ? (unitY1AxisName ? ' ' + unitY1AxisName : '') : '';
         let option = {
             tooltip: {
@@ -11640,6 +11884,7 @@
             // 百分比堆积无意义、横向条形 X 轴是数值不适合叠加 MA，均跳过。
             if (shouldStack && !isPercent && !isHorizontal && hasChartAnalytics(config, 'ma')) {
                 let maPeriodsSub = Math.max(2, parseInt(config.maPeriods) || 3);
+                let maStyleSub = getMaStyle(config);
                 if (xData.length > maPeriodsSub) {
                     let totalsSub = xData.map((_, i) => {
                         let hasVal = false, sum = 0;
@@ -11663,15 +11908,29 @@
                         let maUnitDisplaySub = (window.currentLang === 'en' ? maInfoSub.en : maInfoSub.zh);
                         let maUnitSgSub = isEn ? (maInfoSub.enSg || maInfoSub.en) : maInfoSub.zh;
                         let maNameSub = isEn ? `Total ${maPeriodsSub}-${maUnitSgSub} MA` : `合计${maPeriodsSub}${maUnitDisplaySub}移动平均`;
-                        seriesList.push({ name: maNameSub, type: 'line', data: maDataSub, lineStyle: { type: 'dotted', width: 2 }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' });
-                        // bak121：年份系列图（含叠加 MA 线）同样用折线族调色板，与非年份图表保持一致；
-                        // bak123：同样把前 nYears 个色槽反转，保证 MA 线仍占用年份色之后的下一个色槽
-                        if (isYearSeries) {
-                            let nYearsMa = displaySubCats.filter(c => c !== overflowSentinel).length;
-                            let palYMa = getDynamicPalette(displaySubCats.length + 1, 'line');
-                            option.color = palYMa.slice(0, nYearsMa).reverse().concat(palYMa.slice(nYearsMa));
+                        let maSeriesSub = { name: maNameSub, type: 'line', data: maDataSub, lineStyle: maStyleSub === 'overlay' ? { type: 'dotted', width: 2 } : { type: 'solid', width: 2.8 }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
+                        if (maStyleSub === 'only') {
+                            seriesList = [maSeriesSub];
+                            option.color = getDynamicPalette(1, 'line');
+                        } else if (maStyleSub === 'focus') {
+                            seriesList.forEach(s => {
+                                s.itemStyle = Object.assign({}, s.itemStyle, { color: MA_BG_LINE_COLOR });
+                                s.lineStyle = Object.assign({}, s.lineStyle, { color: MA_BG_LINE_COLOR, width: 1.2 });
+                            });
+                            seriesList.push(maSeriesSub);
+                            option.color = getDynamicPalette(1, 'line');
+                            maSeriesSub.lineStyle = Object.assign({}, maSeriesSub.lineStyle, { color: option.color[0] });
                         } else {
-                            option.color = getDynamicPalette(displaySubCats.length + 1, isLineFamily ? colorType : 'nonLine');
+                            seriesList.push(maSeriesSub);
+                            // bak121：年份系列图（含叠加 MA 线）同样用折线族调色板，与非年份图表保持一致；
+                            // bak123：同样把前 nYears 个色槽反转，保证 MA 线仍占用年份色之后的下一个色槽
+                            if (isYearSeries) {
+                                let nYearsMa = displaySubCats.filter(c => c !== overflowSentinel).length;
+                                let palYMa = getDynamicPalette(displaySubCats.length + 1, 'line');
+                                option.color = palYMa.slice(0, nYearsMa).reverse().concat(palYMa.slice(nYearsMa));
+                            } else {
+                                option.color = getDynamicPalette(displaySubCats.length + 1, isLineFamily ? colorType : 'nonLine');
+                            }
                         }
                     }
                 }
@@ -11681,7 +11940,7 @@
             seriesList.forEach(s => allSubValues.push(...s.data));
             // 第六十一轮：堆积图（含横向多系列堆叠）Y 轴基线必须为 0 —— 堆叠总量只该影响轴上限，
             // 若按单值/堆叠总量做 niceMin 收缩，轴会从 3 万起步，堆叠段底部被整段截掉（用户截图反馈）
-            let niceMin = (isPercent || shouldStack) ? null : computeNiceMin(allSubValues);
+            let niceMin = (isPercent || (shouldStack && !(hasChartAnalytics(config, 'ma') && getMaStyle(config) === 'only'))) ? null : computeNiceMin(allSubValues);
             if(isHorizontal) {
                 // 横向分类标签：按最长 label 宽度反推 grid.left，避免省份名被截断。
                 // （外层 yLabelPad 已按相同公式计算：Math.max(110, Math.min(230, maxLabelPx + 24))）
@@ -11831,6 +12090,7 @@
             let seriesList = [seriesObj];
             // 移动平均线：期数由用户在编辑弹窗中设定，单位与当前时间维度粒度一致
             let maPeriods = Math.max(2, parseInt(config.maPeriods) || 3);
+            let maStyle = getMaStyle(config);
             let maUnit = getPeriodUnitLabel(config.xField);
             // 单位随当前语言走：英文界面用 'Months'/'Weeks'/'Days'，中文用 '月'/'周'/'日'
             let t = uiText[window.currentLang] || uiText.zh;
@@ -11849,7 +12109,26 @@
                 });
                 let maVisibleT = maFull ? maVisibleTimeKeys(xData, chartData, config, maFull.gran) : null;
                 let maData = movingAverageWithHistory(xData, yData, maPeriods, maFull, maVisibleT);
-                seriesList.push({ name: maName, type: 'line', data: maData, lineStyle: { type: 'dotted', width: 2 }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' });
+                // bak259：呈现方式 overlay(默认辅助虚线) / only(仅 MA 主度量) / focus(突出 MA、日度值浅灰细线)
+                let maSeries = { name: maName, type: 'line', data: maData, lineStyle: maStyle === 'overlay' ? { type: 'dotted', width: 2 } : { type: 'solid', width: 2.8 }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
+                if (maStyle === 'only') {
+                    seriesObj = { name: maName, data: maData, type: 'line', connectNulls: false, symbol: 'none', showSymbol: false, symbolSize: 0, lineStyle: { type: 'solid', width: 2.8 }, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
+                    seriesList = [seriesObj];
+                    let maNiceMin = computeNiceMin(maData);
+                    if (isHorizontal) { if (option.xAxis) option.xAxis.min = maNiceMin; }
+                    else if (option.yAxis && option.yAxis[0]) option.yAxis[0].min = maNiceMin;
+                } else if (maStyle === 'focus') {
+                    seriesObj = Object.assign({}, seriesObj, {
+                        type: 'line', data: yData,
+                        lineStyle: { type: 'solid', width: 1.2, color: MA_BG_LINE_COLOR },
+                        itemStyle: { color: MA_BG_LINE_COLOR },
+                        symbol: 'none', showSymbol: false, symbolSize: 0
+                    });
+                    delete seriesObj.areaStyle; delete seriesObj.stack; delete seriesObj.barMaxWidth; delete seriesObj.smooth;
+                    seriesList = [seriesObj, maSeries];
+                } else {
+                    seriesList.push(maSeries);
+                }
             }
 
             if(isComboChartType(config.type) && parseVirtualMetricValue(config.yField2)) {
@@ -11985,10 +12264,14 @@
             // 调色板槽位只按"需要取色的真实系列"计算：主系列 + 移动平均 + 副轴(combo)。
             // 平均线/中位线/最大值线/最小值线自带显式颜色，不能占用槽位，否则会把真实系列挤成别的颜色。
             let paletteSlots = 1
-                + ((hasChartAnalytics(config, 'ma') && yData.length > maPeriods) ? 1 : 0)
+                + ((hasChartAnalytics(config, 'ma') && yData.length > maPeriods && maStyle === 'overlay') ? 1 : 0)
                 + (isComboChartType(config.type) ? 1 : 0);
             appendAnalyticsSeries(option, seriesList, config, histRangeMain, xData.length, yData, yData, xData, histOptsMain);
             option.color = getDynamicPalette(paletteSlots, 'line');
+            if (maStyle === 'focus' && option.color && option.color.length) {
+                let focusPrimary = option.color[0];
+                seriesList.forEach(s => { if (s && s.name === maName && s.type === 'line') s.lineStyle = Object.assign({}, s.lineStyle, { color: focusPrimary }); });
+            }
             option.series = seriesList;
         }
         // 第十七轮：辅助区间带（历史同期区间带 / ±1σ 标准差带）是在 Y 轴 min 算好之后才追加的，
@@ -12259,7 +12542,7 @@
                 let rowVal = String(row[sf.field] || '');
                 let matched = getLocalFilterValues(sf).find(v => localFilterValueMatches(rowVal, v));
                 if (!matched) return;
-                seriesKey = (getMappedValue(matched, window.currentLang) || matched) + ' | ' + seriesKey;
+                seriesKey = (getDimDisplayValue(matched, window.currentLang, sf.field) || matched) + ' | ' + seriesKey;
             }
             // 优先从 X 字段取"期内期次"；解析失败时先用日期推导，再回退到 X 字段原值
             // （周内日 / 自定义期次也能作为合法类目，不因日期列格式不标准而整图空白）。
@@ -12380,7 +12663,7 @@
                 .map(sk => sk.split(' | ').pop()))).sort().reverse();
             let combos = [''];
             separateDimFilters.forEach(sf => {
-                let vals = getLocalFilterValues(sf).map(v => String(getMappedValue(v, window.currentLang) || v));
+                let vals = getLocalFilterValues(sf).map(v => String(getDimDisplayValue(v, window.currentLang, sf.field) || v));
                 let next = [];
                 combos.forEach(base => vals.forEach(v => next.push(base ? base + ' | ' + v : v)));
                 combos = next;
@@ -12409,10 +12692,12 @@
         // 与历史同期区间带互不冲突，两者可同时勾选（analytics 为多选数组）。
         if (hasChartAnalytics(config, 'ma')) {
             let maPeriods = Math.max(2, parseInt(config.maPeriods) || 3);
+            let maStyleSeason = getMaStyle(config);
             if (xKeys.length > maPeriods) {
                 let maInfo = getPeriodUnitLabel(config.xField);
                 let tma = uiText[window.currentLang] || uiText.zh;
                 let maUnitDisplay = (window.currentLang === 'en' ? maInfo.en : maInfo.zh);
+                let maSeriesList = [];
                 seriesKeys.forEach((sk, index) => {
                     let yData = xKeys.map(k => valueMap[k][sk] !== undefined ? valueMap[k][sk] : null);
                     let maData = yData.map((val, idx, arr) => {
@@ -12428,12 +12713,24 @@
                     let maColor = basePalette[index % basePalette.length];
                     let maUnitSg = isEn ? (maInfo.enSg || maInfo.en) : maInfo.zh;
                     let maName = isEn ? `${sk} ${maPeriods}-${maUnitSg} MA` : `${sk} ${maPeriods}${maUnitDisplay}移动平均`;
-                    seriesList.push({ name: maName, type: 'line', data: maData, lineStyle: { type: 'dotted', width: 1.6, color: maColor }, itemStyle: { color: maColor }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, z: seriesKeys.length - index, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z', legendHoverLink: true });
+                    maSeriesList.push({ name: maName, type: 'line', data: maData, lineStyle: maStyleSeason === 'overlay' ? { type: 'dotted', width: 1.6, color: maColor } : { type: 'solid', width: 2.6, color: maColor }, itemStyle: { color: maColor }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, z: seriesKeys.length - index, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z', legendHoverLink: true });
                 });
+                if (maStyleSeason === 'only') {
+                    seriesList = maSeriesList;
+                } else if (maStyleSeason === 'focus') {
+                    seriesList.forEach(s => {
+                        s.lineStyle = Object.assign({}, s.lineStyle, { color: MA_BG_LINE_COLOR, width: 1.2 });
+                        s.itemStyle = Object.assign({}, s.itemStyle, { color: MA_BG_LINE_COLOR });
+                    });
+                    seriesList = seriesList.concat(maSeriesList);
+                } else {
+                    seriesList = seriesList.concat(maSeriesList);
+                }
             }
         }
 
-        let unitStr = extractPureUnit(config.yField, isEn);
+        let unitStr = extractPureUnit(chartUnitFieldName(config, config.yField), isEn);
+        unitStr = chartUnitDisplayName(config, config.yField, unitStr, isEn);
         let seasonVals = [];
         seriesList.forEach(s => (s.data || []).forEach(v => { if (typeof v === 'number' && isFinite(v)) seasonVals.push(v); }));
         let seasonLadder = unitLadderForValues(seasonVals.map(v => v / (displayUnitDivisor(config.yField, isEn) || 1)), unitStr);
@@ -12628,7 +12925,8 @@
         });
 
         let xLabels = xKeys.map(k => getMappedValue(k, window.currentLang));
-        let unitStr = extractPureUnit(config.yField, isEn);
+        let unitStr = extractPureUnit(chartUnitFieldName(config, config.yField), isEn);
+        unitStr = chartUnitDisplayName(config, config.yField, unitStr, isEn);
         let rangeVals = minData.concat(bandData.map(d => (d && d.meta) ? d.meta.max : d))
             .filter(v => typeof v === 'number' && isFinite(v));
         let rangeLadder = unitLadderForValues(rangeVals.map(v => v / (displayUnitDivisor(config.yField, isEn) || 1)), unitStr);
@@ -12973,6 +13271,7 @@ function toggleAnalyticsParams() {
     let vals = getAnalyticsPillsSelectedValues();
     let xSel = document.getElementById('chartXSel');
     let maGroup = document.getElementById('chartMaPeriodGroup');
+    let maStyleGroup = document.getElementById('chartMaStyleGroup');
     let histGroup = document.getElementById('chartHistYearsGroup');
     let targetGroup = document.getElementById('chartTargetGroup');
     let statGroup = document.getElementById('chartStatYearsGroup');
@@ -12981,6 +13280,7 @@ function toggleAnalyticsParams() {
     let showTarget = vals.indexOf('target') >= 0;
     let showStd = vals.indexOf('std') >= 0;
     if (maGroup) maGroup.style.display = showMa ? 'flex' : 'none';
+    if (maStyleGroup) maStyleGroup.style.display = showMa ? 'flex' : 'none';
     if (histGroup) histGroup.style.display = showHist ? 'flex' : 'none';
     if (targetGroup) targetGroup.style.display = showTarget ? 'flex' : 'none';
     if (statGroup) statGroup.style.display = showStd ? 'flex' : 'none';
@@ -13112,6 +13412,18 @@ function applyChartAnalyticsI18N() {
     let t = uiText[window.currentLang] || uiText.zh;
     let setText = (id, val) => { let el = document.getElementById(id); if (el) el.textContent = val; };
     setText('chartMaPeriodLabel', t.maPeriodLabel);
+    setText('chartMaStyleLabel', t.maStyleLabel || (window.currentLang === 'en' ? 'MA Style' : '呈现方式'));
+    let maStyleSel = document.getElementById('chartMaStyleSel');
+    if (maStyleSel) {
+        let ovs = t.maStyleOverlay || (window.currentLang === 'en' ? 'Auxiliary dashed' : '辅助虚线');
+        let onlys = t.maStyleOnly || (window.currentLang === 'en' ? 'MA only' : '仅显示移动平均');
+        let focuss = t.maStyleFocus || (window.currentLang === 'en' ? 'Emphasize MA (daily as background)' : '突出移动平均 (日度值为辅)');
+        Array.from(maStyleSel.options).forEach(o => {
+            if (o.value === 'overlay') o.textContent = ovs;
+            else if (o.value === 'only') o.textContent = onlys;
+            else if (o.value === 'focus') o.textContent = focuss;
+        });
+    }
     setText('chartHistYearsLabel', t.histYearsLabel);
     setText('chartHistYearsHint', t.histYearsHint);
     setText('chartStatYearsLabel', t.statYearsLabel || (window.currentLang === 'en' ? 'σ Band Years' : 'σ带年数'));
@@ -13204,7 +13516,9 @@ function applyChartAnalyticsI18N() {
     function getRelationshipEnColumns() {
         let set = new Set();
         (modelRelationships || []).forEach(r => {
-            if (!r) return;
+            // bak252：停用的关联（active===false，即用户未启用/已排除的无关 sheet）
+            // 不再贡献「英文翻译列」，否则其英文列仍会把事实表同名业务列从下拉里连坐隐藏。
+            if (!r || r.active === false) return;
             // 「中英通用」配对（zh === en，如 日期↔日期 / 季度名称↔季度名称 / 年季名称↔年季名称 / 天数↔天数）
             // 不是英文翻译列：applyModelRelationships 会把 p.en 无条件写进 enCols，若照单全收，
             // 这些中文时间维度会被 isInternalLangField() 当成内部字段，从 X 轴 / 切片器 / 系列维度下拉里整体消失
@@ -13221,8 +13535,34 @@ function applyChartAnalyticsI18N() {
         });
         return set;
     }
+    // bak253：事实表原生英文列中，已在 active 关联里与维度表中文显示列配对（即映射了维度表）的列。
+    // 这类列与维度表中文列表达同一维度，下拉里只保留维度表中文列，避免显示双份
+    //（如 事实表 Port ↔ 维度表 港口、SubPort ↔ 港口细分）。排除主日期列 dateColumn。
+    function getMappedFactEnglishColumns() {
+        let set = new Set();
+        (modelRelationships || []).forEach(r => {
+            if (!r || r.active === false) return;
+            (r.pairs || []).forEach(p => {
+                if (!p || p.visible === false) return;
+                if (p.en && p.zh && p.en !== p.zh && p.en !== dateColumn && p.zh !== dateColumn) {
+                    set.add(p.en);
+                }
+            });
+        });
+        return set;
+    }
     function isInternalLangField(c) {
         if (/(^|[-_])(en|english|英文|eng)([-_]|$)/i.test(c)) return true;
+        // bak252：事实表原生列（factColumns 中的业务列）不因与维度表英文列同名而被判为
+        // 「内部英文翻译列」隐藏 —— 例如事实表自带的 Category / SubCate / Region 等英文列，
+        // 必须在局部筛选 / X 轴 / 切片器等下拉里始终可选；只有维度表里的真翻译列
+        // （不在事实表原生列中，如 Month↔月份名称）才按内部列隐藏。
+        // bak253：但若该事实表原生列已在关联中映射到维度表中文显示列（如 Port↔港口），
+        // 则它与维度表中文列是同一维度的双份，隐藏英文列、只保留维度表中文列。
+        if (Array.isArray(factColumns) && factColumns.indexOf(c) >= 0) {
+            if (c !== dateColumn && getMappedFactEnglishColumns().has(c)) return true;
+            return false;
+        }
         return getRelationshipEnColumns().has(c);
     }
     function isSortOrderField(c) {
@@ -13454,15 +13794,20 @@ function applyChartAnalyticsI18N() {
         Array.from(uniqueValuesMap[field] || []).filter(v => typeof v === 'string').forEach(v => {
             let label = String(getMappedValue(v, window.currentLang));
             if (seenLabel.has(label)) return;
-            seenLabel.add(label); vals.push(label);
+            seenLabel.add(label);
+            // bak250：显示名剥离尾部内嵌单位括号（如 "Yulin 5800 (Yuan/t)" → "Yulin 5800"），
+            // 但 checkbox 的 value 仍存未剥离的映射值 —— 局部筛选靠它与事实表原值匹配，
+            // 改成剥离名会让勾选匹配不上（图空白）。旧配置里存的值也保持原样，无需迁移。
+            vals.push({ value: label, disp: getDimDisplayValue(v, window.currentLang, field) });
         });
         // 兼容旧配置保存的原始值：勾选判定时先归一化到当前语言显示名
         let selVals = (Array.isArray(selectedValue) ? selectedValue : (selectedValue ? [selectedValue] : []))
             .map(v => String(getMappedValue(v, window.currentLang)));
 
-        optionsDiv.innerHTML = vals.map(v => {
+        optionsDiv.innerHTML = vals.map(it => {
+            let v = it.value;
             let checked = selVals.includes(v) ? 'checked' : '';
-            let label = v;
+            let label = it.disp;
             // 2026-10-15：超长取值名单行省略号截断（如 Thermal S…）——补 title 悬停看全名
             let titleAttr = String(label).replace(/"/g, '&quot;');
             return `<label class="lf-option" style="display:flex; align-items:center; gap:6px; padding:4px; font-size:12px; cursor:pointer; border-radius:4px;" data-label="${label.toLowerCase()}" title="${titleAttr}">
@@ -13484,7 +13829,7 @@ function applyChartAnalyticsI18N() {
         if (checked.length === 0) {
             tagsDiv.innerHTML = '<span style="color:#9CA3AF; font-size:11px;">' + lfT().lfNotSelected + '</span>';
         } else {
-            tagsDiv.innerHTML = checked.map(cb => `<span style="display:inline-flex; align-items:center; gap:3px; background:#F3F4F6; border:1px solid #E5E7EB; border-radius:4px; padding:2px 6px; font-size:11px;">${getMappedValue(cb.value, window.currentLang)}<button type="button" class="lf-tag-remove" data-value="${cb.value}" onclick="removeLocalFilterTag(this)" title="移除" style="margin-left:2px; border:none; background:transparent; color:#6B7280; cursor:pointer; font-size:12px; line-height:1;">×</button></span>`).join('');
+            tagsDiv.innerHTML = checked.map(cb => `<span style="display:inline-flex; align-items:center; gap:3px; background:#F3F4F6; border:1px solid #E5E7EB; border-radius:4px; padding:2px 6px; font-size:11px;">${stripValueUnitSuffix(getMappedValue(cb.value, window.currentLang))}<button type="button" class="lf-tag-remove" data-value="${cb.value}" onclick="removeLocalFilterTag(this)" title="移除" style="margin-left:2px; border:none; background:transparent; color:#6B7280; cursor:pointer; font-size:12px; line-height:1;">×</button></span>`).join('');
         }
     }
 
@@ -13685,6 +14030,8 @@ function applyChartAnalyticsI18N() {
         let defaultSummary = document.getElementById('executiveSummary')?.innerHTML || '';
         document.getElementById('gSummaryZh').value = dashboardConfig.dashSummaryZh || (window.currentLang === 'zh' ? defaultSummary : '');
         document.getElementById('gSummaryEn').value = dashboardConfig.dashSummaryEn || (window.currentLang === 'en' ? defaultSummary : '');
+        let sumChk = document.getElementById('gSummaryEnabled');
+        if (sumChk) sumChk.checked = dashboardConfig.summaryEnabled !== false;
         // 第六十一轮：数据卡片期次文本 —— 已配置显示配置值，未配置预填数据自动生成的当前文案
         try { fillKpiPeriodConfigUI(); } catch (e) {}
         applyGlobalSettingsI18N();
@@ -13741,6 +14088,7 @@ function applyChartAnalyticsI18N() {
         setText('summaryEnLabel', t.summaryEnLabel || (_isEn ? 'Executive summary (English)' : '自定义全盘综述（英文）'));
         setText('footerCnLabel', t.footerCnLabel || (_isEn ? 'Footer · Chinese (disclaimer / contact / social / QR)' : '页脚 · 中文（免责声明 / 联系方式 / 社媒 / 二维码）'));
         setText('footerEnLabel', t.footerEnLabel || (_isEn ? 'Footer · English (disclaimer / contact / social / QR)' : '页脚 · 英文（免责声明 / 联系方式 / 社媒 / 二维码）'));
+        setText('summaryEnabledLabel', t.summaryEnabledLabel || (_isEn ? 'Show the executive summary at the top (applies to both languages)' : '在看板顶部显示全盘综述（中英文均生效）'));
         setText('footerEnabledLabel', t.footerEnabledLabel || (_isEn ? 'Show the footer at the bottom (applies to both languages)' : '在看板底部显示页脚（中英文均生效）'));
         setText('footerSocialHint', t.footerSocialHint || (_isEn ? 'Social entries shown in the English footer; the platform picker decides which logo is used. Leave the name empty for a logo-only entry ("Other" shows text only).' : '英文版页脚显示的社媒入口；「平台」决定用哪个 logo，名称留空则只显示 logo（平台选“其他”则只显示文字）。'));
         setText('footerSocialHintZh', t.footerSocialHintZh || (_isEn ? 'Social entries shown in the Chinese footer (empty by default).' : '中文版页脚显示的社媒入口（默认留空，例如微信公众号、视频号）。'));
@@ -14100,7 +14448,7 @@ function applyChartAnalyticsI18N() {
         (rows || []).forEach(r => {
             let xv = (typeof getXValue === 'function') ? getXValue(r, config.xField) : r[config.xField];
             if (xv === '' || xv === null || xv === undefined) return;
-            let sv = isSub ? (effectiveSubFields || []).filter(f => f !== Y_METRIC_DIM).map(f => getMappedValue(r[f], lang)).join(' | ') : '';
+            let sv = isSub ? (effectiveSubFields || []).filter(f => f !== Y_METRIC_DIM).map(f => getDimDisplayValue(r[f], lang, f)).join(' | ') : '';
             let k = String(xv) + '\u0001' + sv;
             (state.cellRows[k] || (state.cellRows[k] = [])).push(r);
         });
@@ -14942,6 +15290,8 @@ function applyChartAnalyticsI18N() {
         document.getElementById('kpiShowMoM').checked = false; document.getElementById('kpiShowYoY').checked = false;
         let kd0 = document.getElementById('kpiDigitsSel'), kd0en = document.getElementById('kpiDigitsSelEn');
         if (kd0) kd0.value = 'auto'; if (kd0en) kd0en.value = 'auto';
+        let ku0 = document.getElementById('kpiUnitZh'), ku0en = document.getElementById('kpiUnitEn');
+        if (ku0) ku0.value = ''; if (ku0en) ku0en.value = '';
         let w0 = document.getElementById('kpiShowWoW'), d0 = document.getElementById('kpiShowDoD');
         if (w0) w0.checked = false; if (d0) d0.checked = false;
         let c0 = document.getElementById('kpiShowChange'); if (c0) c0.checked = false;
@@ -14973,6 +15323,9 @@ function applyChartAnalyticsI18N() {
         let kdCfg = normalizeDigitsConfig(kpi.digits);
         if (kdEl) kdEl.value = kdCfg.zh === null ? 'auto' : String(kdCfg.zh);
         if (kdEnEl) kdEnEl.value = kdCfg.en === null ? 'auto' : String(kdCfg.en);
+        let kuEl = document.getElementById('kpiUnitZh'), kuEnEl = document.getElementById('kpiUnitEn');
+        if (kuEl) kuEl.value = kpi.yUnitZh || '';
+        if (kuEnEl) kuEnEl.value = kpi.yUnitEn || '';
 
         toggleCustomTime('kpi'); document.getElementById('kpiLocalFilters').innerHTML = '';
         // 第五十轮：已有自定义文案的保持不动；为空的老卡片补一个真实默认期次文本
@@ -15054,8 +15407,11 @@ function applyChartAnalyticsI18N() {
             showChange: (document.getElementById('kpiShowChange') || {}).checked === true,
             agg: document.getElementById('kpiAggSel').value, localFilters: extractLocalFilters('kpiLocalFilters'),
             compareMode: (document.getElementById('kpiCompareModeSel') || {}).value === 'full-period' ? 'full-period' : 'same-period',
-            digits: readDigitSelects('kpiDigitsSel', 'kpiDigitsSelEn')
+            digits: readDigitSelects('kpiDigitsSel', 'kpiDigitsSelEn'),
+            yUnitZh: (document.getElementById('kpiUnitZh') || {}).value || '',
+            yUnitEn: (document.getElementById('kpiUnitEn') || {}).value || ''
         };
+        try { registerChartUnitTokens(config); } catch (e) {}
         
         let idx = dashboardConfig.kpis.findIndex(k => k.id === id);
         if(idx >= 0) dashboardConfig.kpis[idx] = config; else dashboardConfig.kpis.push(config);
@@ -15120,6 +15476,8 @@ function applyChartAnalyticsI18N() {
         document.getElementById('chartSourceZh').value = ''; document.getElementById('chartSourceEn').value = '';
         // 2026-10-15：新建图表时清空度量自定义显示名
         ['chartYNameZh', 'chartYNameEn', 'chartY2NameZh', 'chartY2NameEn'].forEach(n => { let el = document.getElementById(n); if (el) el.value = ''; });
+        // bak250：新建图表时清空自定义单位
+        ['chartYUnitZh', 'chartYUnitEn'].forEach(n => { let el = document.getElementById(n); if (el) el.value = ''; });
         ['chartFlowStage3Sel', 'chartFlowStage4Sel', 'chartBubbleSizeSel'].forEach(n => { let el = document.getElementById(n); if (el) el.value = ''; });
         document.getElementById('chartLocalFilters').innerHTML = '';
         clearChartYSearches();
@@ -15162,7 +15520,7 @@ function applyChartAnalyticsI18N() {
         })();
         // 2026-10-15：回填度量自定义显示名（留空表示用默认）
         (function () {
-            let m = { chartYNameZh: c.yNameZh, chartYNameEn: c.yNameEn, chartY2NameZh: c.y2NameZh, chartY2NameEn: c.y2NameEn };
+            let m = { chartYNameZh: c.yNameZh, chartYNameEn: c.yNameEn, chartY2NameZh: c.y2NameZh, chartY2NameEn: c.y2NameEn, chartYUnitZh: c.yUnitZh, chartYUnitEn: c.yUnitEn };
             Object.keys(m).forEach(n => { let el = document.getElementById(n); if (el) el.value = m[n] || ''; });
         })();
 
@@ -15178,6 +15536,8 @@ function applyChartAnalyticsI18N() {
         let analyticsArr = getChartAnalytics(c);
         setAnalyticsPillsSelectedValues(analyticsArr.length === 0 ? ['none'] : analyticsArr);
         document.getElementById('chartMaPeriods').value = parseInt(c.maPeriods) || 3;
+        let maStyleEl = document.getElementById('chartMaStyleSel');
+        if (maStyleEl) maStyleEl.value = getMaStyle(c);
         document.getElementById('chartHistYears').value = parseInt(c.histYears) || 5;
         document.getElementById('chartStatYears').value = parseInt(c.statYears) || 5;
         document.getElementById('chartTargetValue').value = (c.targetValue === null || c.targetValue === undefined) ? '' : c.targetValue;
@@ -15252,6 +15612,9 @@ function applyChartAnalyticsI18N() {
             yNameEn: (function () { let el = document.getElementById('chartYNameEn'); return el ? (el.value || '').trim() : ''; })(),
             y2NameZh: (function () { let el = document.getElementById('chartY2NameZh'); return el ? (el.value || '').trim() : ''; })(),
             y2NameEn: (function () { let el = document.getElementById('chartY2NameEn'); return el ? (el.value || '').trim() : ''; })(),
+            // bak250：图表级自定义单位（显示在 Y 轴与悬停；留空回退字段自带单位）
+            yUnitZh: (function () { let el = document.getElementById('chartYUnitZh'); return el ? (el.value || '').trim() : ''; })(),
+            yUnitEn: (function () { let el = document.getElementById('chartYUnitEn'); return el ? (el.value || '').trim() : ''; })(),
             yField2: isComboChartType(type) ? document.getElementById('chartY2Sel').value : null, timeScope: document.getElementById('chartTimeScopeSel').value,
             // bak224：图表级数值小数位按中英分别保存；null/缺省 = 自动
             digits: readDigitSelects('chartDigitsSel', 'chartDigitsSelEn'),
@@ -15272,6 +15635,10 @@ function applyChartAnalyticsI18N() {
             maPeriods: (function() {
                 let n = parseInt(document.getElementById('chartMaPeriods').value);
                 return (isNaN(n) || n < 2) ? 3 : n;
+            })(),
+            maStyle: (function() {
+                let el = document.getElementById('chartMaStyleSel');
+                return el ? getMaStyle({ maStyle: el.value }) : 'overlay';
             })(),
             histYears: (function() {
                 let n = parseInt(document.getElementById('chartHistYears').value);
@@ -15304,6 +15671,8 @@ function applyChartAnalyticsI18N() {
         if(idx >= 0) {
             dashboardConfig.charts[idx] = config;
             closeModal('chartModal');
+            // bak250：登记该图表声明的自定义单位 → 立即对维度取值的括号单位生效
+            try { registerChartUnitTokens(config); } catch (e) {}
             // 仅更新当前图表 DOM 与渲染，避免全盘刷新。
             // 保存后必须让主卡片"真的变"：复用的旧实例可能画在已被移动/替换的容器上，
             // 表现为设置改了、仪表盘不变，只有放大/横屏（新建实例）才看得到变化。
@@ -15341,7 +15710,8 @@ function applyChartAnalyticsI18N() {
         if(srcEl) {
             // 英文界面的"来源/备注"用斜体（中文保持正体）
             let srcItalicEn = window.currentLang === 'en' ? 'italic' : 'normal';
-            let noteHtml = noteText ? `<div style="text-align:left; color:#6B7280; font-size:11px; margin-bottom:4px; font-style:${srcItalicEn};">备注: ${noteText}</div>` : '';
+            let notePrefix = window.currentLang === 'en' ? 'Note: ' : '备注: ';
+            let noteHtml = noteText ? `<div style="text-align:left; color:#6B7280; font-size:11px; margin-bottom:4px; font-style:${srcItalicEn};">${notePrefix}${noteText}</div>` : '';
             srcEl.style.fontStyle = srcItalicEn;
             srcEl.innerHTML = noteHtml + getChartSource(config, window.currentLang);
         }
@@ -15947,10 +16317,11 @@ function applyChartAnalyticsI18N() {
         let ovSource = getChartSource(config, window.currentLang);
         let ovNote = window.currentLang === 'en' ? (config.noteEn || '') : (config.noteZh || '');
         let ovNotePrefix = window.currentLang === 'en' ? 'Note: ' : '备注: ';
-        let ovSourceText = ovNote ? `${ovNotePrefix}${ovNote}    ${ovSource}` : ovSource;
+        let ovSourceText = ovNote ? `${ovNotePrefix}${ovNote}\n${ovSource}` : ovSource;
         let srcEl = document.getElementById('chartOverlaySource');
         if (srcEl) {
             srcEl.textContent = ovSourceText;
+            srcEl.style.whiteSpace = 'pre-line';
             // 英文界面的"来源/备注"用斜体（中文保持正体）
             srcEl.style.fontStyle = window.currentLang === 'en' ? 'italic' : 'normal';
         }
@@ -16225,6 +16596,36 @@ function applyChartAnalyticsI18N() {
         ctx.restore();
     }
 
+    // bak256：canvas 底部来源/备注按可用宽度折行，避免长备注压到右下角 logo。
+    // 按 ctx.measureText 逐字符累加，超宽时优先在空格处断行（英文），中文按字符断。
+    function wrapCanvasFooterText(ctx, text, maxWidth) {
+        let out = [];
+        let paras = String(text == null ? '' : text).split('\n');
+        for (let p = 0; p < paras.length; p++) {
+            let s = paras[p];
+            if (!s) { out.push(''); continue; }
+            let line = '';
+            for (let i = 0; i < s.length; i++) {
+                let ch = s[i];
+                let test = line + ch;
+                if (line && ctx.measureText(test).width > maxWidth) {
+                    let sp = line.lastIndexOf(' ');
+                    if (sp > 0 && !/[\u4e00-\u9fa5]/.test(ch)) {
+                        out.push(line.slice(0, sp));
+                        line = line.slice(sp + 1) + ch;
+                    } else {
+                        out.push(line);
+                        line = ch;
+                    }
+                } else {
+                    line = test;
+                }
+            }
+            if (line) out.push(line);
+        }
+        return out.length ? out : [''];
+    }
+
     async function downloadChartImage(chartId, copyOnly) {
         let config = dashboardConfig.charts.find(c => c.id === chartId);
         if (!config) return;
@@ -16235,7 +16636,7 @@ function applyChartAnalyticsI18N() {
         let source = getChartSource(config, window.currentLang);
         let note = window.currentLang === 'en' ? (config.noteEn || '') : (config.noteZh || '');
         let notePrefix = window.currentLang === 'en' ? 'Note: ' : '备注: ';
-        let sourceText = note ? `${notePrefix}${note}    ${source}` : source;
+        let sourceText = note ? `${notePrefix}${note}\n${source}` : source;
 
         // 第四十二轮：下载图 / 复制图统一输出 520x310 px（pixelRatio 1 直接出原始尺寸）。
         // 标题字号 13.5（中英文一致），图例/来源 11，轴标签 10 且颜色加深；只影响下载与复制的图片。
@@ -16440,6 +16841,20 @@ function applyChartAnalyticsI18N() {
             chartLeftEdge = m.left;
         }
 
+        // bak256：来源/备注按右下 logo 左边缘折行，避免长备注压住 logo；
+        // 折行后同步抬高底部留白，保证与 X 轴刻度标签不重叠。
+        let dlSrcLines;
+        {
+            let _mCv = document.createElement('canvas');
+            let _mCtx = _mCv.getContext('2d');
+            _mCtx.font = (window.currentLang === 'en' ? 'italic ' : '') + '11px "Source Sans 3", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+            let _logoLeft = w - 14 - 70; // 右下 logo 左缘（iw - 14 - ctxLw，ctxLw=70）
+            let _maxTextW = Math.max(120, _logoLeft - 10 - chartLeftEdge);
+            dlSrcLines = wrapCanvasFooterText(_mCtx, sourceText, _maxTextW);
+            // 底部文字占用 + X 轴刻度行高与间隙，避免折行后的首行压住 X 轴标签
+            footHeight = Math.max(footHeight, 20 + dlSrcLines.length * 14 + 14);
+        }
+
         // 单位名直接显示在 Y/X 轴上（用户偏好：仪表盘下载图单位放轴上，与画布内图表一致）
         // bak138：grid 兼容对象/数组两种形态 —— 分析图表自建 option 时 grid 是对象，
         // 若只处理数组形态，下载图的紧凑留白就不会生效（标签被底边裁掉）。
@@ -16574,7 +16989,11 @@ function applyChartAnalyticsI18N() {
             ctx.fillStyle = '#4B5563';
             ctx.textAlign = 'left';
             ctx.textBaseline = 'bottom';
-            ctx.fillText(sourceText, chartLeftEdge, ih - 8);
+            let srcLines = dlSrcLines;
+            let srcLineH = 14;
+            srcLines.forEach((ln, i) => {
+                ctx.fillText(ln, chartLeftEdge, ih - 8 - (srcLines.length - 1 - i) * srcLineH);
+            });
             // 右下：Sxcoal logo（等比缩放到原 208x58 比例；520 宽画布下宽 76；bak94 逐级减半重采样保清晰，
             // 2026-10-14 起链目标按设备像素（×SS）计算，配合 2× 超采样合成）
             // bak221：logo 宽度 76→70（等比高度 21→20），把顶部再下移 ~1px，配合 footHeight +4 让
@@ -16933,7 +17352,9 @@ function generateChartEmbedCode(chartId) {
         let source = getChartSource(config, window.currentLang) || ((uiText[window.currentLang] || uiText.zh).source);
         let note = isEn ? (config.noteEn || '') : (config.noteZh || '');
         let notePrefix = isEn ? 'Note: ' : '备注: ';
-        let sourceText = note ? `${notePrefix}${note}    ${source}` : source;
+        let sourceText = note ? `${notePrefix}${note}\n${source}` : source;
+        let sourceHtml = note ? `${escapeHtml(notePrefix + note)}<br>${escapeHtml(source)}` : escapeHtml(source);
+        let sourceJsStr = escapeHtml(sourceText).replace(/\n/g, '\\n');
         let langText = isEn ? 'Embed · Sxcoal Chart' : '嵌入图表 · Sxcoal';
 
         // 字体规范：Source Sans 3 用于拉丁字符/数字，Noto Sans SC 用于中文（思源黑体 normal 替代）。
@@ -17389,7 +17810,7 @@ body {
     </div>
     <div id="mainChart" class="chart"></div>
     <div class="footnote">
-      <div class="left"${isEn ? ' style="font-style:italic;"' : ''}>${escapeHtml(sourceText)}</div>
+      <div class="left"${isEn ? ' style="font-style:italic;"' : ''}>${sourceHtml}</div>
       <div class="right"><img alt="Sxcoal" src="${logoUrl}"></div>
     </div>
   </div>
@@ -17407,7 +17828,7 @@ body {
     </div>
     <div id="zoomChart" class="chart-z"></div>
     <div class="footer">
-      <div class="left"${isEn ? ' style="font-style:italic;"' : ''}>${escapeHtml(sourceText)}</div>
+      <div class="left"${isEn ? ' style="font-style:italic;"' : ''}>${sourceHtml}</div>
       <div class="right"><img alt="Sxcoal" src="${logoUrl}"></div>
     </div>
   </div>
@@ -17415,7 +17836,7 @@ body {
 
 <script>
 const EMBED_TITLE = '${escapeHtml(title)}';
-const EMBED_SOURCE = '${escapeHtml(sourceText)}';
+const EMBED_SOURCE = '${sourceJsStr}';
 const EMBED_LOGO = '${logoUrl}';
 const ECHART_OPTION_B64 = '${optionJsonEncoded}';
 const ECHART_OPTION = (function(b){ try { return JSON.parse(decodeURIComponent(escape(atob(b)))); } catch(e){ return JSON.parse(atob(b)); } })(ECHART_OPTION_B64);
@@ -17503,6 +17924,35 @@ function measureTextPx(text, fontSize) {
   var w = 0;
   for (var i = 0; i < s.length; i++) w += /[\u4e00-\u9fa5\uff00-\uffef]/.test(s[i]) ? fontSize : fontSize * 0.56;
   return Math.ceil(w);
+}
+// bak256：canvas 底部来源/备注按可用宽度折行，避免长备注压到右下角 logo。
+function wrapCanvasFooterText(ctx, text, maxWidth) {
+  let out = [];
+  let paras = String(text == null ? '' : text).split('\\n');
+  for (let p = 0; p < paras.length; p++) {
+    let s = paras[p];
+    if (!s) { out.push(''); continue; }
+    let line = '';
+    for (let i = 0; i < s.length; i++) {
+      let ch = s[i];
+      let test = line + ch;
+      if (line && ctx.measureText(test).width > maxWidth) {
+        let sp = line.lastIndexOf(' ');
+        let isZh = ch.charCodeAt(0) >= 0x4e00 && ch.charCodeAt(0) <= 0x9fa5;
+        if (sp > 0 && !isZh) {
+          out.push(line.slice(0, sp));
+          line = line.slice(sp + 1) + ch;
+        } else {
+          out.push(line);
+          line = ch;
+        }
+      } else {
+        line = test;
+      }
+    }
+    if (line) out.push(line);
+  }
+  return out.length ? out : [''];
 }
 function collectYAxisSeriesValues(option, yi) {
   let vals = [];
@@ -17915,8 +18365,19 @@ function downloadChartPng(inZoom) {
 
 
         let bodyTop = hasLegend ? (legendTop + legendHeight + 8) : 76;
-        let hasNote = /^(Note:|备注：)/.test(sourceText);
+        let hasNote = /^(Note:|备注[:：])/.test(sourceText);
         let footHeight = hasNote ? 144 : 112;
+        // bak256：底部来源/备注按右下 logo 左缘折行，避免长备注压住 logo；同步抬高底部留白。
+        let dlFooterLines;
+        {
+          let _mCv = document.createElement('canvas');
+          let _mCtx = _mCv.getContext('2d');
+          _mCtx.font = (EMBED_IS_EN ? 'italic ' : '') + '17px "Source Sans 3", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif';
+          let _logoLeft = w - 28 - 144;
+          let _maxTextW = Math.max(240, _logoLeft - 16 - chartLeftEdge);
+          dlFooterLines = wrapCanvasFooterText(_mCtx, sourceText, _maxTextW);
+          footHeight = Math.max(footHeight, 16 + dlFooterLines.length * 22 + 8);
+        }
   let tempDiv = document.createElement('div');
   tempDiv.style.cssText = 'position:fixed;left:0;top:0;width:' + w + 'px;height:' + h + 'px;z-index:-1;opacity:0.01;pointer-events:none;';
   document.body.appendChild(tempDiv);
@@ -18036,7 +18497,11 @@ function downloadChartPng(inZoom) {
         ctx.fillStyle = '#6B7280';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(sourceText, chartLeftEdge, ih - 16);
+        let embedSrcLines = dlFooterLines;
+        let embedSrcLineH = 22;
+        embedSrcLines.forEach((ln, i) => {
+          ctx.fillText(ln, chartLeftEdge, ih - 16 - (embedSrcLines.length - 1 - i) * embedSrcLineH);
+        });
         if (haveLogo) {
 
           let ctxLw = 144, ctxLh = Math.round(ctxLw * 58 / 208);
@@ -18069,7 +18534,11 @@ function downloadChartPng(inZoom) {
         ctx.fillStyle = '#6B7280';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(sourceText, chartLeftEdge, ih - 16);
+        let embedSrcLines = dlFooterLines;
+        let embedSrcLineH = 22;
+        embedSrcLines.forEach((ln, i) => {
+          ctx.fillText(ln, chartLeftEdge, ih - 16 - (embedSrcLines.length - 1 - i) * embedSrcLineH);
+        });
         if (haveLogo) {
           let ctxLw = 144, ctxLh = Math.round(ctxLw * 58 / 208);
           drawImageHiQuality(ctx, logoImg, iw - 28 - ctxLw, ih - 16 - ctxLh + 2, ctxLw, ctxLh);
@@ -18676,6 +19145,15 @@ function setupOverlaySwipe() {
                         ? dashboardConfig.dateColumn
                         : columns.find(c => /date|时间|日期|月|年份/i.test(c)) || columns[0]);
                 dashboardConfig.dateColumn = dateColumn;
+                // bak251：导入模板时若已有 Excel 数据（hasImportedData=true），上面用模板覆盖了
+                // modelRelationships，却一直沿用当前 Excel 的原始 rawData，没有按模板关系重新把
+                // 维度表显示列注入事实行 —— 模板图表/局部筛选引用的维度列在 columns 里缺失，
+                // 导致整盘空白（综述 0.00、卡片 -、季节图报 "not joined to the fact table"）。
+                // 刷新数据源（forceData=true）改用模板自带已注入的 rawData 才恢复正常。
+                // 这里按模板关系补一次维度注入，使「导入模板」与「刷新数据源」结果一致。
+                if (hasImportedData) {
+                    try { enrichRawDataWithDimensions(); } catch (e) { console.warn('模板维度注入失败', e); }
+                }
                 // 第四十一轮：字段双语重命名必须跟随当前事实表 —— 模板里保存的 factColumns/headerMap
                 // 是旧数据的字段清单，直接沿用会导致重命名弹窗显示旧字段、新增字段没有映射（模板导致）。
                 // 字段清单一律取当前数据；重命名映射只保留仍然存在的列（列名没变的重命名继续生效）。
