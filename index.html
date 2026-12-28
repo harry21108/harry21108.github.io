@@ -9541,6 +9541,27 @@
         } catch (e) { return 90; }
     }
 
+    // 第七十四轮：存在占比 ≥50% 的绝对大扇区时，把大扇区中点旋到正左（数学角 +180°），
+    // 其余密集小扇区弧对称跨在右侧，从而远离顶部标题、左下来源与右下 logo，且左右上下均衡、
+    // 不头重脚轻；配合略短的引导线，避免长指引线斜拉、标签拥挤。普通饼图（无 ≥50% 扇区）
+    // 返回 null，走原均衡逻辑，零影响。
+    function pieDominantStartAngle(data) {
+        try {
+            let vals = (data || []).map(d => Math.abs(Number(d && d.value) || 0));
+            let total = vals.reduce((a, b) => a + b, 0);
+            if (!(total > 0) || vals.length < 4) return null;
+            let maxV = 0, mMax = 0, acc = 0;
+            vals.forEach(v => {
+                let m = (acc + v / 2) / total * 360;
+                if (v > maxV) { maxV = v; mMax = m; }
+                acc += v;
+            });
+            if (maxV / total < 0.5) return null;
+            // 扇区中点数学角 = startAngle - m；令其等于 +180°（正左）→ startAngle = mMax + 180
+            return ((mMax + 180) % 360 + 360) % 360;
+        } catch (e) { return null; }
+    }
+
     // 依容器尺寸把饼/环类别名折行（幂等：原始名存在 __plainName，反复调用不会叠加换行）
     function fitPieLabelsToWidth(s, el) {
         try {
@@ -11848,12 +11869,15 @@
             pieData.forEach(d => { let sc = semanticStatusColor(d.name, window.currentLang); if (sc) d.itemStyle = { color: sc }; });
             option.color = getDynamicPalette(pieData.length, 'nonLine');
             let radius = config.type === 'ring-pie' ? ['45%', '70%'] : ['0%', '65%'];
-            option.series = [{ 
+            let domSA = pieDominantStartAngle(pieData);
+            let pieSeries = { 
                 name: getMappedValue(config.yField, window.currentLang), 
-                type: 'pie', radius: radius, startAngle: pieBalancedStartAngle(pieData), data: pieData,
+                type: 'pie', radius: radius, startAngle: domSA !== null ? domSA : pieBalancedStartAngle(pieData), data: pieData,
                 avoidLabelOverlap: true,
                 label: { show: true, formatter: '{b}\n{d}%', overflow: 'break', width: 100, lineHeight: 16 }
-            }];
+            };
+            if (domSA !== null) pieSeries.labelLine = { length: 12, length2: 12 };
+            option.series = [pieSeries];
         } else if (config.type === 'treemap') {
             // bak130：名为 Other 的真实类别沉到末尾（不按数值）
             let entries = Object.entries(groupMap).filter(([k, v]) => v !== undefined && v !== null).sort((a, b) => {
