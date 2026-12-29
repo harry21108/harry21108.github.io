@@ -741,7 +741,7 @@
         <div class="gs-pane" id="pane_calc">
             <div class="form-group">
                 <label id="calcFieldTitle" style="font-weight:600;">计算字段（基于事实表列的公式 · 双语）</label>
-                <div id="calcFieldHint" style="font-size:11px; color:#6B7280; margin:4px 0 8px; line-height:1.6;">用列名写四则运算（支持 + - * / 和括号）。为防列名写错，可在公式旁下拉选列后点「插入」，可反复多次（插列名 → 手敲运算符 → 再插）；下拉只列出事实表数值列。名称建议不带单位（如 平均价格），单位填入「单位」框——单位会显示在图表 Y 轴上，图例只显示名称。英文单位默认按全局「数值单位双语映射」自动推导，映射没有的（或想用自己写法）直接填「英文单位」框即可，填了就原样显示。除以 0 或空值的结果留空。保存后新字段出现在图表 Y 轴、卡片等度量下拉中，并随模板/导出保存。提示：计算字段名称含「价」（如「平均价格」）或单位形如「美元/吨」时，图表聚合会自动按数量列加权平均（Σ价×量/Σ量），口径正确。支持 LAG(值列; 分组列; 日期列)（Date-7 优先，缺失退到同组最近一期；多列组合键写 Mine|City|Ownership）、IF(条件; 真值; 假值)、ABS、ROUND、> < >= <= == != 与字符串；IF 可产出「上涨/下跌/持平」等文本状态。字段名含「价/price」会自动按数量加权，需等权平均时请用中性名（如 周涨跌额）。</div>
+                <div id="calcFieldHint" style="font-size:11px; color:#6B7280; margin:4px 0 8px; line-height:1.6;">用列名写四则运算（支持 + - * / 和括号）。为防列名写错，可在公式旁下拉选列后点「插入」，可反复多次（插列名 → 手敲运算符 → 再插）；下拉只列出事实表数值列。名称建议不带单位（如 平均价格），单位填入「单位」框——单位会显示在图表 Y 轴上，图例只显示名称。英文单位默认按全局「数值单位双语映射」自动推导，映射没有的（或想用自己写法）直接填「英文单位」框即可，填了就原样显示。除以 0 或空值的结果留空。保存后新字段出现在图表 Y 轴、卡片等度量下拉中，并随模板/导出保存。提示：计算字段名称含「价」（如「平均价格」）或单位形如「美元/吨」时，图表聚合会自动按数量列加权平均（Σ价×量/Σ量），口径正确。支持 LAG(值列; 分组列; 日期列)（Date-7 优先，缺失退到同组最近一期；多列组合键写 Mine|City|Ownership）、IF(条件; 真值; 假值)、ABS、ROUND、> < >= <= == != 与字符串；IF 可产出「上涨/下跌/持平」等文本状态。字段名含「价/price」会自动按数量加权，需等权平均时请用中性名（如 周涨跌额）。长表（指标名列+数值列）需按类别取数相除时，用作用域条件聚合 SSUMIF(值列; 条件列; "条件值")（可并列多组条件；同族 SAVGIF/SMAXIF/SMINIF/SCOUNTIF）：如库船比 = SSUMIF(Value; SubCate; "Stock") / SSUMIF(Value; SubCate; "Anchoring Vessels")，按当前卡片作用域先筛行再汇总，图表维度不要按该条件列拆分。</div>
                 <div id="calcFieldRows"></div>
                 <button type="button" class="btn-build" style="margin-top:4px; font-size:12px; padding:4px 10px;" onclick="addCalcFieldRow()" id="calcFieldAddBtn">＋ 添加计算字段</button>
             </div>
@@ -1267,6 +1267,11 @@
                         <input type="number" id="chartStatYears" min="1" max="20" step="1" value="5" style="width:60px; padding:3px 6px; font-size:12px;">
                         <span id="chartStatYearsHint" style="font-size:11.5px; color:#6B7280;">年 (从最新年份往前推)</span>
                     </div>
+                    <div id="chartRollQDaysGroup" style="display:none; align-items:center; gap:4px;">
+                        <span id="chartRollQDaysLabel" style="font-size:11.5px; color:#374151;">滚动天数</span>
+                        <input type="number" id="chartRollQDays" min="2" max="3650" step="1" value="180" style="width:64px; padding:3px 6px; font-size:12px;">
+                        <span id="chartRollQDaysUnit" style="font-size:11.5px; color:#6B7280;">天 (自然日)</span>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1391,6 +1396,7 @@
         zh: { source: "来源：中国煤炭资源网", others: "其它", rangeLabel: "历史区间带", flat: "持平", all: "全部 (All)", edit: "编辑", delete: "删除", duplicate: "复制", enlarge: "放大", landscape: "横屏", close: "关闭", fullscreen: "全屏", download: "下载", copyImage: "复制图片", copyOk: "图片已复制到剪贴板", copyFail: "复制失败，已改为直接下载图片", embed: "嵌入代码", embedCopied: "已复制嵌入代码，可粘贴到其它平台", embedCopiedFailed: "复制失败，请手动选择", globalSlicerLabel: "添加全局非数值筛选器 (切片器)", addBtn: "添加", resetGlobal: "重置全局筛选", applyRefresh: "应用并刷新全盘", unitMapTitle: "数值单位换算（按源单位语言定向）", unitMapHint: "自动识别事实表表头括号内的单位，并按单位本身的语言只给出一行换算：中文源单位（如 万吨、亿千瓦时）设置「英文界面」的显示单位与换算；英文源单位（如 Kt、Mtpa、RMB/t）设置「中文界面」的显示单位与换算（显示值 = 原值 ÷ 数值 或 × 数值）。留空 = 该单位不换算，界面显示原文原值。系统不自动翻译单位名，写法与换算完全由填写内容决定。", unitMapAddBtn: "＋ 添加单位", changeTermTitle: "变化方向术语（分析图表）", changeTermHint: "帕累托/瀑布等分析图的「增加/减少」标签。默认按字段名自动判定：价格→上涨/下跌，库存→累库/去库，产量→增产/减产，其余→增加/减少。下方「全盘默认」可一键指定；也可按字段单独覆盖（键填事实表原始列名）。中英文自动对应，随模板保存。", changeTermAddBtn: "＋ 添加字段", changeTermGlobal: "全盘默认", changeTermAuto: "自动判定", changeTermField: "字段名（与表头一致）", globalSourceLabel: "图表来源 (支持双语自定义配置 - 全盘默认)", globalSourceHint: "全盘默认来源，图表未单独设置时显示此文案；留空则回退系统默认。", maUnitSuffix: "期", periodUnitMonth: "月", periodUnitDay: "日", periodUnitWeek: "周", periodUnitQuarter: "季度", periodUnitYear: "年", maPeriodLabel: "移动期数", maStyleLabel: "呈现方式", maStyleOverlay: "辅助虚线", maStyleOnly: "仅显示移动平均", maStyleFocus: "突出移动平均 (日度值为辅)", maLegendShortLabel: "图例省略 MA 期数（标题自行注明）", histYearsLabel: "历史年数", histYearsHint: "年 (从最新年份往前推)", chartAnalyticsNone: "无", chartAnalyticsMA: "移动平均线", chartAnalyticsHistRange: "历史同期区间带",
             chartAnalyticsAvg: "平均线", chartAnalyticsMedian: "中位线", chartAnalyticsMax: "最大值线", chartAnalyticsMin: "最小值线",
             chartAnalyticsP25: "P25 分位线", chartAnalyticsP75: "P75 分位线", chartAnalyticsStd: "±1σ 标准差带", chartAnalyticsTrend: "线性趋势线", chartAnalyticsTarget: "目标线", targetValueLabel: "目标值",
+            chartAnalyticsRollQ: "滚动分位带", rollQDaysLabel: "滚动天数", rollQDaysUnit: "天 (自然日)",
             periodUnitMonthSg: "月", periodUnitDaySg: "日", periodUnitWeekSg: "周", periodUnitQuarterSg: "季度", periodUnitYearSg: "年",
             rangeSuffix: "区间", tooltipMin: "最低", tooltipMax: "最高",
             chartAnalyticsHint: "(按住 Ctrl/Cmd 多选可叠加)", chartAnalyticsPillHint: "勾选下方选项可同时叠加多条辅助线",
@@ -1401,6 +1407,7 @@
         en: { source: "Source: Sxcoal", others: "Other", rangeLabel: "Hist Range Area", flat: "Flat", all: "All", edit: "Edit", delete: "Delete", duplicate: "Copy", enlarge: "Enlarge", landscape: "Landscape", close: "Close", fullscreen: "Fullscreen", download: "Download", copyImage: "Copy Image", copyOk: "Image copied to clipboard", copyFail: "Copy failed; image downloaded instead", embed: "Embed Code", embedCopied: "Embed code copied. Paste it into other platforms.", embedCopiedFailed: "Copy failed; please select manually.", globalSlicerLabel: "Add Global Non-numeric Filter (Slicer)", addBtn: "Add", resetGlobal: "Reset Global Filters", applyRefresh: "Apply & Refresh", unitMapTitle: "Unit Mapping (one direction per source unit)", unitMapHint: "Units in fact-table headers are auto-detected. Only one mapping row is offered, based on the language of the source unit: Chinese source units (e.g. 万吨, 亿千瓦时) get an EN view row, English source units (e.g. Kt, Mtpa, RMB/t) get a ZH view row. Set the display unit and conversion factor (displayed value = raw ÷ factor or × factor). Leave the unit field empty to keep the original text and values. Unit names are never auto-translated; the wording and conversion are entirely up to you.", unitMapAddBtn: "＋ Add Unit", changeTermTitle: "Change Direction Terms (Analysis Charts)", changeTermHint: "Labels for the Increase/Decrease series in Pareto & Waterfall charts. Auto-detected from the field name by default: price → Rise/Fall, inventory → Stock build/draw, output → Increase/Decrease, everything else → Increase/Decrease. Use the Global default row below to force one scheme, or override individual fields (key = the raw fact-table column name). Chinese and English stay paired; saved with the template.", changeTermAddBtn: "＋ Add Field", changeTermGlobal: "Global default", changeTermAuto: "Auto-detect", changeTermField: "Field name (as in header)", globalSourceLabel: "Chart Source (Bilingual - Dashboard Default)", globalSourceHint: "Global default source shown on all charts unless a chart overrides it. Leave empty to fall back to the system default.", maUnitSuffix: "periods", periodUnitMonth: "Months", periodUnitDay: "Days", periodUnitWeek: "Weeks", periodUnitQuarter: "Quarters", periodUnitYear: "Years", maPeriodLabel: "MA Period", maStyleLabel: "MA Style", maStyleOverlay: "Auxiliary dashed", maStyleOnly: "MA only", maStyleFocus: "Emphasize MA (daily as background)", maLegendShortLabel: "Omit MA period in legend", histYearsLabel: "Historical Years", histYearsHint: "years (counting back from the latest year)", chartAnalyticsNone: "None", chartAnalyticsMA: "Moving Average", chartAnalyticsHistRange: "Historical Range Band",
             chartAnalyticsAvg: "Average", chartAnalyticsMedian: "Median", chartAnalyticsMax: "Max", chartAnalyticsMin: "Min",
             chartAnalyticsP25: "P25", chartAnalyticsP75: "P75", chartAnalyticsStd: "±1σ Band", chartAnalyticsTrend: "Linear Trend", chartAnalyticsTarget: "Target", targetValueLabel: "Target Value",
+            chartAnalyticsRollQ: "Rolling Percentiles", rollQDaysLabel: "Rolling Window", rollQDaysUnit: "days (calendar)",
             periodUnitMonthSg: "Month", periodUnitDaySg: "Day", periodUnitWeekSg: "Week", periodUnitQuarterSg: "Quarter", periodUnitYearSg: "Year",
             rangeSuffix: "Range", tooltipMin: "Min", tooltipMax: "Max",
             chartAnalyticsHint: "(Ctrl/Cmd-click to multi-select & overlay)", chartAnalyticsPillHint: "Toggle pills to overlay multiple analytics",
@@ -5595,7 +5602,9 @@
 
     // bak168：作用域计算字段直接返回「当前行集内先汇总再运算」的标量，
     // 不再经过 sum/avg/max/min 二次聚合（否则求和会把结果放大 N 倍）。
-    let __scopedDef = getDeferredCalcDef(fieldName);
+    // bak275：skipDeferred 用于 MA 序列这类「延迟字段标量已物化到行」的场景，
+    // 直接按普通数值列聚合，避免再次触发 evalDeferredCalcField 找不到原始列。
+    let __scopedDef = options.skipDeferred ? null : getDeferredCalcDef(fieldName);
     if (__scopedDef) return evalDeferredCalcField(baseRows, __scopedDef);
 
     if (aggType === 'sum') {
@@ -6155,12 +6164,12 @@
             let maAutoRate = rt => calcAutoPeriodRate({
                 rows: kpiMa.rows, xField: dateColumn, xValue: kpiMa.curKey,
                 valueField: kpi.field, agg: 'sum', granularity: kpiMa.gran, rateType: rt,
-                calcOpts: { skipTotalRow: false }, keepTotal: true
+                calcOpts: { skipTotalRow: false, skipDeferred: true }, keepTotal: true
             });
             let maAutoChange = rt => calcAutoPeriodChange({
                 rows: kpiMa.rows, xField: dateColumn, xValue: kpiMa.curKey,
                 valueField: kpi.field, agg: 'sum', granularity: kpiMa.gran, rateType: rt,
-                calcOpts: { skipTotalRow: false }, keepTotal: true
+                calcOpts: { skipTotalRow: false, skipDeferred: true }, keepTotal: true
             });
             if (kpi.showMoM && maRateOn('mom')) {
                 let r = maAutoRate('mom');
@@ -7940,6 +7949,18 @@
     const STAT_BAND_FILL = 'rgba(59, 130, 246, 0.32)';
     const STAT_BAND_LEGEND = 'rgba(59, 130, 246, 0.95)';
 
+    // bak270：滚动分位带（自然日天数窗口 20/50/80 分位）——同样用"隐形下界 + 差值带"两段式堆叠，
+    // 独立 stack 避免与 ±1σ / 历史同期区间带串味；lower 沿用 STAT_BAND_LOWER 名以复用
+    // 轴范围/升档/图例/tooltip 过滤等既有判定。
+    const ROLL_Q_STACK = '__rollQStack__';
+    const ROLL_Q_FILL = 'rgba(251, 191, 36, 0.22)';
+    const ROLL_Q_LEGEND = 'rgba(245, 158, 11, 0.85)';
+    // 淡黄带图例名判定：仅供图例过滤，带子本身照常渲染（getOption() 可能丢自定义属性，按名称兜底）
+    const isRollQBandLegendName = (nm) => typeof nm === 'string' && /^(?:滚动\d+天分位带|Rolling \d+-day percentile band)$/.test(nm);
+    const ROLL_Q_P20 = '#16A34A';
+    const ROLL_Q_P50 = '#6B7280';
+    const ROLL_Q_P80 = '#EA580C';
+
     function isYearLikeField(f) {
         let s = String(f || '');
         if (!s) return false;
@@ -8188,9 +8209,12 @@
             let lfs = config.localFilters || [];
             let nonTimeLfs = lfs.filter(f => !isTimeDimension(f.field));
             let separateLfs = lfs.filter(f => f.mode === 'separate' && getLocalFilterValues(f).length > 0 && !isTimeDimension(f.field));
+            let deferredDef = getDeferredCalcDef(config.yField);
             let aggFields = getAggregateFields(config);
-            let useAggBuckets = aggFields.length > 0 && !o.skipAggBuckets;
-            let wCol = getPriceFieldWeightColumn(config.yField);
+            // bak272：延迟计算字段（SSUMIF 等）在各行只存 null 占位，不能读 row[yField]；
+            // 改为按绝对期次键收集整行，逐桶 evalDeferredCalcField 求值，口径与主链路 scopedChartYValue 一致。
+            let useAggBuckets = !deferredDef && aggFields.length > 0 && !o.skipAggBuckets;
+            let wCol = deferredDef ? null : getPriceFieldWeightColumn(config.yField);
             // 缓存：全量序列与时间范围无关，按数据源引用 + 口径签名复用，避免每张卡片重扫全表。
             let slicerSig = (dashboardConfig.slicers || []).map(sl => {
                 if (isTimeDimension(sl.field)) return sl.field + ':T';
@@ -8201,7 +8225,7 @@
                 config.yUnitZh || '', config.yUnitEn || '',
                 gran, useAggBuckets ? 'A' : 'S', useAggBuckets ? aggFields.map(a => a.field + '=' + a.agg).join(',') : '',
                 wCol || '', JSON.stringify(nonTimeLfs.map(f => [f.field, f.agg || '', getLocalFilterValues(f)])),
-                slicerSig, o.subVals ? ('SUB:' + o.subVals.join('~')) : ''].join('|');
+                slicerSig, o.subVals ? ('SUB:' + o.subVals.join('~')) : '', deferredDef ? ('DF:' + deferredDef.formula) : ''].join('|');
             let cMap = __maFullWeak ? __maFullWeak.get(rawData) : null;
             if (cMap && cMap[sig] !== undefined) return cMap[sig];
             if (!cMap) { cMap = Object.create(null); if (__maFullWeak) __maFullWeak.set(rawData, cMap); }
@@ -8236,6 +8260,12 @@
                 let t = maAbsKeyForRow(row, config, gran);
                 if (!t) return;
                 if (keepTotal && !rowIsTotal && totalFlags[t]) return;
+                // bak272：延迟计算字段按绝对期次键收集整行，待循环结束后逐桶整体求值
+                if (deferredDef) {
+                    if (!buckets[t]) buckets[t] = { rows: [] };
+                    buckets[t].rows.push(row);
+                    return;
+                }
                 let raw = row[config.yField];
                 if (raw === null || raw === undefined || raw === '' || isNaN(Number(raw))) return;
                 let num = Number(raw);
@@ -8251,6 +8281,11 @@
             keys.sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }));
             let vals = keys.map(k => {
                 let b = buckets[k];
+                if (deferredDef) {
+                    let v = evalDeferredCalcField(b.rows, deferredDef);
+                    if (v === null || v === undefined || !isFinite(Number(v))) return null;
+                    return Number(v) / displayUnitDivisor(chartUnitFieldName(config, config.yField), isEn);
+                }
                 if (useAggBuckets) {
                     let v = aggregateCellValues(b.entries, aggFields, config.yField);
                     return (v === null || v === undefined || !isFinite(v)) ? null : v;
@@ -8794,8 +8829,8 @@
             let head = (arr[0].axisValueLabel !== undefined && arr[0].axisValueLabel !== null) ? arr[0].axisValueLabel : arr[0].name;
             let lines = ['<div style="font-weight:600; margin-bottom:3px;">' + head + '</div>'];
             arr.forEach(p => {
-                // 隐形下界纯技术系列，不进 tooltip
-                if (p.seriesName === HIST_RANGE_LOWER || p.seriesName === STAT_BAND_LOWER) return;
+                // 隐形下界纯技术系列、滚动分位带淡黄带（仅作区间填充，已有 20/50/80 分位线），不进 tooltip
+                if (p.seriesName === HIST_RANGE_LOWER || p.seriesName === STAT_BAND_LOWER || isRollQBandLegendName(p.seriesName)) return;
                 let marker = p.marker || '';
                 let rightTxt;
                 let getter = tooltipMeta[p.seriesName];
@@ -9215,7 +9250,79 @@
         return { valueMap: valueMap, years: histYears, granularity: granularity };
     }
 
-// 统一把「历史同期区间带 + ±1σ 带 + 定值参考线」追加到 seriesList，
+    // bak270：自然日滚动分位带。对每个可见日期 t，取 [t-(N-1)天, t] 自然日跨度内所有有值
+    // 日度点，按 percentileOf（线性插值，同 Excel PERCENTILE.INC）算 20/50/80 分位；输出三条
+    // 虚线 + 20~80 淡黄填充带。借助 buildUnboundedMaSeries 的全量日度序列，窗口前历史参与计算，
+    // 可见窗口开头即有分位值，不出现 N 天空窗。非日度 / 非时间 X 轴 / 率列 / 横向图等返回 null。
+    function buildRollingQuantileSeries(config, xKeys, opts) {
+        try {
+            opts = opts || {};
+            if (!config || !hasChartAnalytics(config, 'roll-q')) return null;
+            if (!dateColumn || !isTimeDimension(config.xField)) return null;
+            if (opts.mainRateMetric || opts.isRateCol || opts.isPercent || opts.isHorizontal) return null;
+            let N = Math.max(2, Math.min(3650, parseInt(config.rollQDays) || 180));
+            let full = buildUnboundedMaSeries(config, opts);
+            if (!full || full.gran !== 'day' || !full.keys || !full.keys.length) return null;
+            let fk = full.keys, fv = full.vals;
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(String(fk[0]))) return null;
+            let n = (xKeys || []).length, m = fk.length;
+            if (!n) return null;
+            // 可见 X 键对齐到全量日度序列的连续子串（时间裁剪后的窗口即全量的一段）
+            let posList = null;
+            if (opts.visibleT) posList = xKeys.map((x, i) => full.index[opts.visibleT[i]]);
+            if (!posList || posList.some(p => p === undefined)) {
+                for (let s = m - n; s >= 0; s--) {
+                    let ok = true;
+                    for (let i = 0; i < n; i++) { if (String(xKeys[i]) !== String(fk[s + i])) { ok = false; break; } }
+                    if (ok) { posList = xKeys.map((x, i) => s + i); break; }
+                }
+            }
+            if (!posList || posList.some(p => p === undefined || p < 0 || p >= m)) return null;
+            let DAY = 86400000;
+            let fms = fk.map(k => Date.parse(String(k) + 'T00:00:00Z'));
+            let p20 = [], p50 = [], p80 = [], lower = [], band = [], meta = [];
+            for (let i = 0; i < posList.length; i++) {
+                let pos = posList[i];
+                let endMs = fms[pos];
+                let startMs = endMs - (N - 1) * DAY;
+                let win = [];
+                for (let j = pos; j >= 0 && fms[j] >= startMs; j--) {
+                    let v = fv[j];
+                    if (v !== null && v !== undefined && isFinite(Number(v))) win.push(Number(v));
+                }
+                if (!win.length) {
+                    p20.push(null); p50.push(null); p80.push(null);
+                    lower.push(null); band.push(null); meta.push(null);
+                    continue;
+                }
+                win.sort((a, b) => a - b);
+                let q20 = percentileOf(win, 0.2), q50 = percentileOf(win, 0.5), q80 = percentileOf(win, 0.8);
+                p20.push(q20); p50.push(q50); p80.push(q80);
+                lower.push(q20);
+                band.push({ value: q80 - q20, meta: { min: q20, max: q80 } });
+                meta.push({ min: q20, max: q80 });
+            }
+            if (!meta.some(v => v)) return null;
+            let isEn = window.currentLang === 'en';
+            let name20 = isEn ? '20th Pct' : '20分位';
+            let name50 = isEn ? '50th Pct' : '50分位';
+            let name80 = isEn ? '80th Pct' : '80分位';
+            let bandName = (isEn ? 'Rolling ' : '滚动') + N + (isEn ? '-day percentile band' : '天分位带');
+            let mkLine = (nm, color, dash) => ({
+                name: nm, type: 'line', data: nm === name20 ? p20 : (nm === name50 ? p50 : p80),
+                lineStyle: { color: color, width: 1.5, type: dash }, itemStyle: { color: color },
+                showSymbol: false, symbol: 'none', z: 40, smooth: true
+            });
+            return {
+                lower: { name: STAT_BAND_LOWER, type: 'line', stack: ROLL_Q_STACK, data: lower, lineStyle: { opacity: 0 }, areaStyle: { opacity: 0 }, showSymbol: false, symbol: 'none', z: 1, silent: true, legendHoverLink: false, tooltip: { show: false } },
+                band: { name: bandName, type: 'line', stack: ROLL_Q_STACK, data: band, itemStyle: { color: ROLL_Q_LEGEND }, lineStyle: { opacity: 0 }, areaStyle: { color: ROLL_Q_FILL }, showSymbol: false, symbol: 'none', z: 1, legendHoverLink: false, _noLegend: true },
+                lines: [mkLine(name20, ROLL_Q_P20, 'dashed'), mkLine(name50, ROLL_Q_P50, 'dashed'), mkLine(name80, ROLL_Q_P80, 'dashed')],
+                meta: meta
+            };
+        } catch (e) { return null; }
+    }
+
+    // 统一把「历史同期区间带 + ±1σ 带 + 滚动分位带 + 定值参考线」追加到 seriesList，
     // 并保证图例里不出现纯技术辅助系列（隐形下界）。
     // 顺序：先区间带（lower 是隐形下界）→ 再参考线 → 最后重建图例与 tooltip。
     // orderedY：主系列按 X 轴顺序排列的 Y 值，供线性趋势线做最小二乘拟合；多系列场景可传 null。
@@ -9266,8 +9373,16 @@
             }
         }
         (stat.lines || []).forEach(s => seriesList.push(s));
+        // bak270：自然日滚动分位带（20/50/80 分位三条虚线 + 20~80 淡黄填充带）
+        let rollQ = buildRollingQuantileSeries(config, xKeys, Object.assign({}, opts, { isEn: window.currentLang === 'en' }));
+        if (rollQ) {
+            seriesList.push(rollQ.lower);
+            seriesList.push(rollQ.band);
+            tooltipMeta[rollQ.band.name] = (i) => rollQ.meta[i] || null;
+            (rollQ.lines || []).forEach(s => seriesList.push(s));
+        }
         if (Object.keys(tooltipMeta).length > 0) applyAnalyticsTooltip(option, tooltipMeta);
-        if (histRange || stat.band) applyHistRangeLegend(option, seriesList);
+        if (histRange || stat.band || rollQ) applyHistRangeLegend(option, seriesList);
         // 历史同期确实算不出时（无第二个可比年份 / 跨年期次无法对齐）明确标注，
         // 不再让用户把「按全期统计画出的水平带」误读成随 X 波动的同期 σ 带。
         let needHist = ['std', 'hist-range', 'seasonal-range', 'avg', 'median', 'max', 'min', 'p25', 'p75']
@@ -9295,7 +9410,7 @@
         if (!seriesList) return;
         let hasHidden = seriesList.some(s => s.name === HIST_RANGE_LOWER || s.name === STAT_BAND_LOWER);
         if (!hasHidden) return;
-        let names = seriesList.filter(s => s.name !== HIST_RANGE_LOWER && s.name !== STAT_BAND_LOWER).map(s => s.name);
+        let names = seriesList.filter(s => s.name !== HIST_RANGE_LOWER && s.name !== STAT_BAND_LOWER && !s._noLegend && !isRollQBandLegendName(s.name)).map(s => s.name);
         if (option.legend) option.legend.data = names;
         else option.legend = { bottom: 0, type: 'scroll', data: names };
     }
@@ -9309,7 +9424,7 @@
         if (!option) return;
         let series = (option.series || []);
         if (!Array.isArray(series)) return;
-        let visibleNames = series.filter(s => s && s.name !== HIST_RANGE_LOWER && s.name !== STAT_BAND_LOWER).map(s => s.name);
+        let visibleNames = series.filter(s => s && s.name !== HIST_RANGE_LOWER && s.name !== STAT_BAND_LOWER && !s._noLegend && !isRollQBandLegendName(s.name)).map(s => s.name);
         let hasPieLike = series.some(s => s && (s.type === 'pie' || s.type === 'treemap' || (typeof s.type === 'string' && s.type.startsWith('ring-'))));
         if (!option.legend) option.legend = { show: true };
         // 兼容数组/对象两种 legend 形态：放大弹层和下载图会拿到数组形式的对象
@@ -11999,6 +12114,14 @@
                 // 簇状条形/柱状图多系列对比：让 series name 带"对比维度"前缀（如"Jul 2026"），
                 // 图例自动列出每个月份，方便用户一眼看出"本月 vs 上月 vs 去年同期"。
                 let seriesObj = { name: subCat === overflowSentinel ? otherTxt : subCat, connectNulls: (isLineFamily && !isArea), symbol: 'none', showSymbol: false, symbolSize: 0 };
+                // bak274：深色线（#780000 配色槽）置顶——按配色槽深度设 z，越深 z 越高，交叉处深色线压在浅色线之上。
+                // 年份系列配色反转（最新年份最深、排最后），故 subIdx 越大越深；其余系列 subIdx 越小越深。
+                if (isLineFamily) {
+                    let nCatsD = displaySubCats.length;
+                    let nYearsD = isYearSeries ? displaySubCats.filter(c => c !== overflowSentinel).length : 0;
+                    let colorDepthD = isYearSeries ? (subIdx < nYearsD ? (nYearsD - 1 - subIdx) : nCatsD) : subIdx;
+                    seriesObj.z = 10 + (nCatsD - colorDepthD);
+                }
                 let seriesColor = semanticStatusColor(subCat, window.currentLang);
                 if (seriesColor) seriesObj.itemStyle = { color: seriesColor };
                 if (isLineFamily) {
@@ -12066,7 +12189,7 @@
                         let maUnitDisplaySub = (window.currentLang === 'en' ? maInfoSub.en : maInfoSub.zh);
                         let maUnitSgSub = isEn ? (maInfoSub.enSg || maInfoSub.en) : maInfoSub.zh;
                         let maNameSub = isEn ? `Total ${maPeriodsSub}-${maUnitSgSub} MA` : `合计${maPeriodsSub}${maUnitDisplaySub}移动平均`;
-                        let maSeriesSub = { name: maNameSub, type: 'line', data: maDataSub, lineStyle: maStyleSub === 'overlay' ? { type: 'dotted', width: 2 } : { type: 'solid', width: 2.8 }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
+                        let maSeriesSub = { name: maNameSub, type: 'line', data: maDataSub, lineStyle: maStyleSub === 'overlay' ? { type: 'dotted', width: 2 } : { type: 'solid', width: 2 }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, z: 50, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
                         if (maStyleSub === 'only') {
                             seriesList = [maSeriesSub];
                             option.color = getDynamicPalette(1, 'line');
@@ -12125,12 +12248,12 @@
                         let baseColor = (ser.itemStyle && ser.itemStyle.color) || palSub[si % palSub.length];
                         let maSerI = {
                             name: maNameI, type: 'line', data: maDataI,
-                            lineStyle: Object.assign({ type: maStyleSub === 'overlay' ? 'dotted' : 'solid', width: maStyleSub === 'overlay' ? 1.8 : 2.6 }, baseColor ? { color: baseColor } : {}),
-                            symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false,
+                            lineStyle: Object.assign({ type: maStyleSub === 'overlay' ? 'dotted' : 'solid', width: maStyleSub === 'overlay' ? 1.8 : 2 }, baseColor ? { color: baseColor } : {}),
+                            symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, z: (typeof ser.z === 'number' ? ser.z : 10) + 40,
                             legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z'
                         };
                         if (maStyleSub === 'only') {
-                            maSerI.lineStyle = Object.assign({}, maSerI.lineStyle, { type: 'solid', width: 2.8 });
+                            maSerI.lineStyle = Object.assign({}, maSerI.lineStyle, { type: 'solid', width: 2 });
                             maSeriesSubList.push(maSerI);
                         } else if (maStyleSub === 'focus') {
                             let bgSer = Object.assign({}, ser, {
@@ -12326,9 +12449,9 @@
                 let maVisibleT = maFull ? maVisibleTimeKeys(xData, chartData, config, maFull.gran) : null;
                 let maData = movingAverageWithHistory(xData, yData, maPeriods, maFull, maVisibleT);
                 // bak259：呈现方式 overlay(默认辅助虚线) / only(仅 MA 主度量) / focus(突出 MA、日度值浅灰细线)
-                let maSeries = { name: maName, type: 'line', data: maData, lineStyle: maStyle === 'overlay' ? { type: 'dotted', width: 2 } : { type: 'solid', width: 2.8 }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
+                let maSeries = { name: maName, type: 'line', data: maData, lineStyle: maStyle === 'overlay' ? { type: 'dotted', width: 2 } : { type: 'solid', width: 2 }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, z: 50, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
                 if (maStyle === 'only') {
-                    seriesObj = { name: maName, data: maData, type: 'line', connectNulls: false, symbol: 'none', showSymbol: false, symbolSize: 0, lineStyle: { type: 'solid', width: 2.8 }, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
+                    seriesObj = { name: maName, data: maData, type: 'line', connectNulls: false, symbol: 'none', showSymbol: false, symbolSize: 0, lineStyle: { type: 'solid', width: 2 }, z: 50, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
                     seriesList = [seriesObj];
                     let maNiceMin = computeNiceMin(maData);
                     if (isHorizontal) { if (option.xAxis) option.xAxis.min = maNiceMin; }
@@ -12896,7 +13019,7 @@
         // 避免辅助线把 seriesList 撑长后导致真实系列换色。
         let basePalette = getDynamicPalette(seriesKeys.length, 'line');
         let seriesList = seriesKeys.map((sk, index) => {
-            return { name: sk, type: 'line', data: xKeys.map(k => valueMap[k][sk] !== undefined ? valueMap[k][sk] : null), connectNulls: true, smooth: true, symbol: 'none', showSymbol: false, symbolSize: 0, z: seriesKeys.length - index, lineStyle: { width: index === 0 ? 2.5 : 1.8 }, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
+            return { name: sk, type: 'line', data: xKeys.map(k => valueMap[k][sk] !== undefined ? valueMap[k][sk] : null), connectNulls: true, smooth: true, symbol: 'none', showSymbol: false, symbolSize: 0, z: 10 + (seriesKeys.length - index), lineStyle: { width: index === 0 ? 2.5 : 1.8 }, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z' };
         });
 
         // 定值参考线（平均/中位/最大/最小）的统计口径只取真实年份系列，不含后续叠加的辅助线
@@ -12929,7 +13052,7 @@
                     let maColor = basePalette[index % basePalette.length];
                     let maUnitSg = isEn ? (maInfo.enSg || maInfo.en) : maInfo.zh;
                     let maName = isEn ? `${sk} ${maPeriods}-${maUnitSg} MA` : `${sk} ${maPeriods}${maUnitDisplay}移动平均`;
-                    maSeriesList.push({ name: maName, type: 'line', data: maData, lineStyle: maStyleSeason === 'overlay' ? { type: 'dotted', width: 1.6, color: maColor } : { type: 'solid', width: 2.6, color: maColor }, itemStyle: { color: maColor }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, z: seriesKeys.length - index, legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z', legendHoverLink: true });
+                    maSeriesList.push({ name: maName, type: 'line', data: maData, lineStyle: maStyleSeason === 'overlay' ? { type: 'dotted', width: 1.6, color: maColor } : { type: 'solid', width: 2, color: maColor }, itemStyle: { color: maColor }, symbol: 'none', showSymbol: false, symbolSize: 0, connectNulls: false, z: 50 + (seriesKeys.length - index), legendIcon: 'path://M 0 5 L 20 5 L 20 7 L 0 7 Z', legendHoverLink: true });
                 });
                 if (maStyleSeason === 'only') {
                     seriesList = maSeriesList;
@@ -13415,6 +13538,7 @@ const CHART_ANALYTICS_OPTIONS = [
     { value: 'p25', i18nKey: 'chartAnalyticsP25', defaultZh: 'P25', defaultEn: 'P25' },
     { value: 'p75', i18nKey: 'chartAnalyticsP75', defaultZh: 'P75', defaultEn: 'P75' },
     { value: 'std', i18nKey: 'chartAnalyticsStd', defaultZh: '±1σ', defaultEn: '±1σ' },
+    { value: 'roll-q', i18nKey: 'chartAnalyticsRollQ', defaultZh: '滚动分位带', defaultEn: 'Rolling Percentiles' },
     { value: 'trend', i18nKey: 'chartAnalyticsTrend', defaultZh: '趋势线', defaultEn: 'Trend' },
     { value: 'target', i18nKey: 'chartAnalyticsTarget', defaultZh: '目标线', defaultEn: 'Target' }
 ];
@@ -13492,19 +13616,22 @@ function toggleAnalyticsParams() {
     let histGroup = document.getElementById('chartHistYearsGroup');
     let targetGroup = document.getElementById('chartTargetGroup');
     let statGroup = document.getElementById('chartStatYearsGroup');
+    let rollQGroup = document.getElementById('chartRollQDaysGroup');
     let showMa = vals.indexOf('ma') >= 0;
     let showHist = vals.indexOf('hist-range') >= 0;
     let showTarget = vals.indexOf('target') >= 0;
     let showStd = vals.indexOf('std') >= 0;
+    let showRollQ = vals.indexOf('roll-q') >= 0;
     if (maGroup) maGroup.style.display = showMa ? 'flex' : 'none';
     if (maStyleGroup) maStyleGroup.style.display = showMa ? 'flex' : 'none';
     if (maLegendShortGroup) maLegendShortGroup.style.display = showMa ? 'flex' : 'none';
     if (histGroup) histGroup.style.display = showHist ? 'flex' : 'none';
     if (targetGroup) targetGroup.style.display = showTarget ? 'flex' : 'none';
     if (statGroup) statGroup.style.display = showStd ? 'flex' : 'none';
-    // 三个参数都不需要时，整块浅灰容器也隐藏，避免留下空框占位
+    if (rollQGroup) rollQGroup.style.display = showRollQ ? 'flex' : 'none';
+    // 参数都不需要时，整块浅灰容器也隐藏，避免留下空框占位
     let paramsBox = document.getElementById('chartAnalyticsParams');
-    if (paramsBox) paramsBox.style.display = (showMa || showHist || showTarget || showStd) ? 'flex' : 'none';
+    if (paramsBox) paramsBox.style.display = (showMa || showHist || showTarget || showStd || showRollQ) ? 'flex' : 'none';
     // 移动期数的单位跟随当前 X 轴时间维度粒度（按当前语言本地化）
     let unitEl = document.getElementById('chartMaPeriodUnit');
     if (unitEl) {
@@ -13648,6 +13775,8 @@ function applyChartAnalyticsI18N() {
     setText('chartStatYearsLabel', t.statYearsLabel || (window.currentLang === 'en' ? 'σ Band Years' : 'σ带年数'));
     setText('chartStatYearsHint', t.statYearsHint || (window.currentLang === 'en' ? 'yrs (counting back from the latest year)' : '年 (从最新年份往前推)'));
     setText('chartTargetLabel', t.targetValueLabel);
+    setText('chartRollQDaysLabel', t.rollQDaysLabel || (window.currentLang === 'en' ? 'Rolling Window' : '滚动天数'));
+    setText('chartRollQDaysUnit', t.rollQDaysUnit || (window.currentLang === 'en' ? 'days (calendar)' : '天 (自然日)'));
     // analytics pill 文案本地化
     let container = document.getElementById('chartAnalyticsPills');
     if (container) {
@@ -14014,10 +14143,11 @@ function applyChartAnalyticsI18N() {
             let label = String(getMappedValue(v, window.currentLang));
             if (seenLabel.has(label)) return;
             seenLabel.add(label);
-            // bak250：显示名剥离尾部内嵌单位括号（如 "Yulin 5800 (Yuan/t)" → "Yulin 5800"），
-            // 但 checkbox 的 value 仍存未剥离的映射值 —— 局部筛选靠它与事实表原值匹配，
-            // 改成剥离名会让勾选匹配不上（图空白）。旧配置里存的值也保持原样，无需迁移。
-            vals.push({ value: label, disp: getDimDisplayValue(v, window.currentLang, field) });
+            // bak269：设置面板候选保留原始映射值（含尾部括号单位），避免同字段下
+            // "CCI 4700 Import Award ($/t)" / "CCI 4700 Import Award (Yuan/t)" 剥离后重名无法区分；
+            // 图表侧（图例/悬停/X 类目/分析图等）仍走 getDimDisplayValue 剥括号不显示单位。
+            // checkbox 的 value 与 disp 同为未剥离映射值，局部筛选靠它与事实表原值匹配，旧配置无需迁移。
+            vals.push({ value: label, disp: label });
         });
         // 兼容旧配置保存的原始值：勾选判定时先归一化到当前语言显示名
         let selVals = (Array.isArray(selectedValue) ? selectedValue : (selectedValue ? [selectedValue] : []))
@@ -14048,7 +14178,7 @@ function applyChartAnalyticsI18N() {
         if (checked.length === 0) {
             tagsDiv.innerHTML = '<span style="color:#9CA3AF; font-size:11px;">' + lfT().lfNotSelected + '</span>';
         } else {
-            tagsDiv.innerHTML = checked.map(cb => `<span style="display:inline-flex; align-items:center; gap:3px; background:#F3F4F6; border:1px solid #E5E7EB; border-radius:4px; padding:2px 6px; font-size:11px;">${stripValueUnitSuffix(getMappedValue(cb.value, window.currentLang))}<button type="button" class="lf-tag-remove" data-value="${cb.value}" onclick="removeLocalFilterTag(this)" title="移除" style="margin-left:2px; border:none; background:transparent; color:#6B7280; cursor:pointer; font-size:12px; line-height:1;">×</button></span>`).join('');
+            tagsDiv.innerHTML = checked.map(cb => `<span style="display:inline-flex; align-items:center; gap:3px; background:#F3F4F6; border:1px solid #E5E7EB; border-radius:4px; padding:2px 6px; font-size:11px;">${getMappedValue(cb.value, window.currentLang)}<button type="button" class="lf-tag-remove" data-value="${cb.value}" onclick="removeLocalFilterTag(this)" title="移除" style="margin-left:2px; border:none; background:transparent; color:#6B7280; cursor:pointer; font-size:12px; line-height:1;">×</button></span>`).join('');
         }
     }
 
@@ -14319,7 +14449,7 @@ function applyChartAnalyticsI18N() {
         // 计算字段区文案
         setText('tab_calc', t.tabCalc || (_isEn ? 'Calc Fields' : '计算字段'));
         setText('calcFieldTitle', t.calcFieldTitle || (_isEn ? 'Calculated fields (formulas over fact columns · bilingual)' : '计算字段（基于事实表列的公式 · 双语）'));
-        setText('calcFieldHint', t.calcFieldHint || (_isEn ? 'Write arithmetic over column names (+ - * / and parentheses). To avoid typos, pick a column in the dropdown next to the formula and click Insert — repeat as many times as needed; the dropdown lists numeric fact columns only. Keep the name unit-free (e.g. Avg Price) and put the unit in its own box: it shows on the chart Y-axis while the legend shows the name only. The English unit is auto-derived from the global unit mapping; if your unit is not covered (or you prefer your own notation), type it in the "Unit EN" box and it is used as-is. Division by zero or empty inputs yields blank. After saving, the new field appears in chart Y-axis / KPI dropdowns and is stored with templates and exports. Tip: calc fields whose name contains "价/price" (or with a per-ton unit like USD/t) are automatically quantity-weighted when aggregated. adds LAG(value; key; date) (Date-7 first, then the nearest earlier date for the same key; composite key: Mine|City|Ownership), IF(cond; then; else), ABS, ROUND, comparisons and string literals; IF can produce text states such as Rise/Fall/Flat. Avoid 价/price in a field name when you need an equal-weight average — use a neutral name such as Weekly Change. bak99: aggregate functions are supported — SUM(col), AVG, MAX, MIN, COUNT(col), with optional grouping dimensions SUM(col; Dim1, Dim2) computed over the current full dataset. bak168: scoped functions SSUM/SAVG/SMAX/SMIN/SCOUNT are evaluated at render time over each card with its current filters and time scope (one value per chart category), so ratios like SSUM(A)/SSUM(B) match a SUM(A)/SUM(B) formula in Excel; plain SUM still uses the full dataset and can be mixed in the same formula. Share examples: 进口量 / SUM(进口量) = share of grand total; 进口量 / SUM(进口量; 年月名称) = share within each month (×100, or just set the unit to % and keep the raw 0-1 ratio).' : '用列名写四则运算（支持 + - * / 和括号）。为防列名写错，可在公式旁下拉选列后点「插入」，可反复多次（插列名 → 手敲运算符 → 再插）；下拉只列出事实表数值列。名称建议不带单位（如 平均价格），单位填入「单位」框——单位会显示在图表 Y 轴上，图例只显示名称。英文单位默认按全局「数值单位双语映射」自动推导，映射没有的（或想用自己写法）直接填「英文单位」框即可，填了就原样显示。除以 0 或空值的结果留空。保存后新字段出现在图表 Y 轴、卡片等度量下拉中，并随模板/导出保存。提示：计算字段名称含「价」（如「平均价格」）或单位形如「美元/吨」时，图表聚合会自动按数量列加权平均（Σ价×量/Σ量），口径正确。支持 LAG(值列; 分组列; 日期列)（Date-7 优先，缺失退到同组最近一期；多列组合键写 Mine|City|Ownership）、IF(条件; 真值; 假值)、ABS、ROUND、> < >= <= == != 与字符串；IF 可产出「上涨/下跌/持平」等文本状态。字段名含「价/price」会自动按数量加权，需等权平均时请用中性名（如 周涨跌额）。bak99：支持聚合函数——SUM(列)、AVG、MAX、MIN、COUNT(列)，可带分组维度 SUM(列; 维度1, 维度2)，按当前全量数据计算。bak168：作用域函数 SSUM/SAVG/SMAX/SMIN/SCOUNT 在渲染时按当前卡片的局部筛选与时间范围重新汇总（图表按每个 X 分类各算一次），因此 SSUM(分子)/SSUM(分母) 与 Excel「先汇总再相除」一致；旧 SUM 仍按全量数据计算，两者可在同一公式里混用。占比写法：进口量 / SUM(进口量) = 占总计比例；进口量 / SUM(进口量; 年月名称) = 占当月比例（×100，或直接把单位填成 % 并保持 0~1 原值，会自动按百分数显示）。'));
+        setText('calcFieldHint', t.calcFieldHint || (_isEn ? 'Write arithmetic over column names (+ - * / and parentheses). To avoid typos, pick a column in the dropdown next to the formula and click Insert — repeat as many times as needed; the dropdown lists numeric fact columns only. Keep the name unit-free (e.g. Avg Price) and put the unit in its own box: it shows on the chart Y-axis while the legend shows the name only. The English unit is auto-derived from the global unit mapping; if your unit is not covered (or you prefer your own notation), type it in the "Unit EN" box and it is used as-is. Division by zero or empty inputs yields blank. After saving, the new field appears in chart Y-axis / KPI dropdowns and is stored with templates and exports. Tip: calc fields whose name contains "价/price" (or with a per-ton unit like USD/t) are automatically quantity-weighted when aggregated. adds LAG(value; key; date) (Date-7 first, then the nearest earlier date for the same key; composite key: Mine|City|Ownership), IF(cond; then; else), ABS, ROUND, comparisons and string literals; IF can produce text states such as Rise/Fall/Flat. Avoid 价/price in a field name when you need an equal-weight average — use a neutral name such as Weekly Change. bak99: aggregate functions are supported — SUM(col), AVG, MAX, MIN, COUNT(col), with optional grouping dimensions SUM(col; Dim1, Dim2) computed over the current full dataset. bak168: scoped functions SSUM/SAVG/SMAX/SMIN/SCOUNT are evaluated at render time over each card with its current filters and time scope (one value per chart category), so ratios like SSUM(A)/SSUM(B) match a SUM(A)/SUM(B) formula in Excel; plain SUM still uses the full dataset and can be mixed in the same formula. Share examples: 进口量 / SUM(进口量) = share of grand total; 进口量 / SUM(进口量; 年月名称) = share within each month (×100, or just set the unit to % and keep the raw 0-1 ratio). Conditional scoped aggregates for long tables (metric-name column + value column): SSUMIF(value; cond_col; "cond_value") (add more condition-column and quoted-value pairs separated by ";"; siblings SAVGIF/SMAXIF/SMINIF/SCOUNTIF), e.g. stock-to-vessel ratio = SSUMIF(Value; SubCate; "Stock") / SSUMIF(Value; SubCate; "Anchoring Vessels"), which filters rows within the current card scope before summing — do not split the chart dimension by the condition column.' : '用列名写四则运算（支持 + - * / 和括号）。为防列名写错，可在公式旁下拉选列后点「插入」，可反复多次（插列名 → 手敲运算符 → 再插）；下拉只列出事实表数值列。名称建议不带单位（如 平均价格），单位填入「单位」框——单位会显示在图表 Y 轴上，图例只显示名称。英文单位默认按全局「数值单位双语映射」自动推导，映射没有的（或想用自己写法）直接填「英文单位」框即可，填了就原样显示。除以 0 或空值的结果留空。保存后新字段出现在图表 Y 轴、卡片等度量下拉中，并随模板/导出保存。提示：计算字段名称含「价」（如「平均价格」）或单位形如「美元/吨」时，图表聚合会自动按数量列加权平均（Σ价×量/Σ量），口径正确。支持 LAG(值列; 分组列; 日期列)（Date-7 优先，缺失退到同组最近一期；多列组合键写 Mine|City|Ownership）、IF(条件; 真值; 假值)、ABS、ROUND、> < >= <= == != 与字符串；IF 可产出「上涨/下跌/持平」等文本状态。字段名含「价/price」会自动按数量加权，需等权平均时请用中性名（如 周涨跌额）。bak99：支持聚合函数——SUM(列)、AVG、MAX、MIN、COUNT(列)，可带分组维度 SUM(列; 维度1, 维度2)，按当前全量数据计算。bak168：作用域函数 SSUM/SAVG/SMAX/SMIN/SCOUNT 在渲染时按当前卡片的局部筛选与时间范围重新汇总（图表按每个 X 分类各算一次），因此 SSUM(分子)/SSUM(分母) 与 Excel「先汇总再相除」一致；旧 SUM 仍按全量数据计算，两者可在同一公式里混用。占比写法：进口量 / SUM(进口量) = 占总计比例；进口量 / SUM(进口量; 年月名称) = 占当月比例（×100，或直接把单位填成 % 并保持 0~1 原值，会自动按百分数显示）。bak271：长表（指标名列+数值列）按类别取数相除用作用域条件聚合 SSUMIF(值列; 条件列; "条件值")（可并列多组「条件列; "条件值"」；同族 SAVGIF/SMAXIF/SMINIF/SCOUNTIF），如库船比 = SSUMIF(Value; SubCate; "Stock") / SSUMIF(Value; SubCate; "Anchoring Vessels")，在当前卡片作用域内先按条件筛行再汇总（与局部筛选/时间范围一致），图表维度不要按该条件列拆分。'));
         setText('calcFieldAddBtn', t.calcFieldAddBtn || (_isEn ? '＋ Add calculated field' : '＋ 添加计算字段'));
         document.querySelectorAll('#calcFieldRows .cf-ins').forEach(b => { b.textContent = _isEn ? 'Insert' : '插入'; });
         document.querySelectorAll('#calcFieldRows .cf-colsel').forEach(s => { if (s.options.length && !s.value) s.options[0].text = _isEn ? 'Pick a column…' : '选择列名…'; });
@@ -14339,6 +14469,10 @@ function applyChartAnalyticsI18N() {
 
     const __CALC_AGG_FUNCS = { SUM: 1, AVG: 1, MAX: 1, MIN: 1, COUNT: 1 };
     const __CALC_SCOPED_FUNCS = { SSUM: 'SUM', SAVG: 'AVG', SMAX: 'MAX', SMIN: 'MIN', SCOUNT: 'COUNT' };
+    // bak271：作用域条件聚合——在当前卡片作用域行集内，先按「条件列==条件值」筛行，再对值列聚合。
+    // 语法：SSUMIF(值列; 条件列; "条件值" [; 条件列2; "条件值2" ...])；SAVGIF/SMAXIF/SMINIF/SCOUNTIF 同理。
+    // 用于长表（指标名列 + 数值列）场景，如库船比 = SSUMIF(Value; SubCate; "Stock") / SSUMIF(Value; SubCate; "Anchoring Vessels")。
+    const __CALC_COND_SCOPED_FUNCS = { SSUMIF: 'SUM', SAVGIF: 'AVG', SMAXIF: 'MAX', SMINIF: 'MIN', SCOUNTIF: 'COUNT' };
     // bak184：行级函数不做全表聚合，直接逐行求值；LAG 由 buildCalcLagStore 预建索引。
     const __CALC_ROW_FUNCS = { IF: 1, LAG: 1, ABS: 1, ROUND: 1 };
 
@@ -14380,13 +14514,13 @@ function applyChartAnalyticsI18N() {
                 let word = wm[0].toUpperCase();
                 let j = i + wm[0].length;
                 while (j < s.length && (s[j] === ' ' || s[j] === '\t')) j++;
-                if ((__CALC_AGG_FUNCS[word] || __CALC_SCOPED_FUNCS[word] || __CALC_ROW_FUNCS[word]) && s[j] === '(') { tokens.push({ t: 'func', v: word }); i = j; continue; }
+                if ((__CALC_AGG_FUNCS[word] || __CALC_SCOPED_FUNCS[word] || __CALC_COND_SCOPED_FUNCS[word] || __CALC_ROW_FUNCS[word]) && s[j] === '(') { tokens.push({ t: 'func', v: word }); i = j; continue; }
             }
             let rest = s.slice(i);
             let hit = null;
             for (let ci = 0; ci < cols.length; ci++) { if (rest.indexOf(cols[ci]) === 0) { hit = cols[ci]; break; } }
             if (hit) { tokens.push({ t: 'col', v: hit }); i += hit.length; continue; }
-            return { ok: false, error: '无法识别的内容「' + rest.slice(0, 14) + '」（位置 ' + (i + 1) + '）——公式里只能出现列名、数字、字符串、SUM/AVG/MAX/MIN/COUNT、SSUM/SAVG/SMAX/SMIN/SCOUNT、IF/LAG/ABS/ROUND 和 + - * / > < >= <= == != ( )' };
+            return { ok: false, error: '无法识别的内容「' + rest.slice(0, 14) + '」（位置 ' + (i + 1) + '）——公式里只能出现列名、数字、字符串、SUM/AVG/MAX/MIN/COUNT、SSUM/SAVG/SMAX/SMIN/SCOUNT、SSUMIF/SAVGIF/SMAXIF/SMINIF/SCOUNTIF、IF/LAG/ABS/ROUND 和 + - * / > < >= <= == != ( )' };
         }
         if (tokens.length === 0) return { ok: false, error: '公式为空' };
         let p = 0;
@@ -14494,6 +14628,38 @@ function applyChartAnalyticsI18N() {
                         return prevRow[valueCol] === undefined ? null : prevRow[valueCol];
                     };
                 }
+                // bak271：作用域条件聚合 SSUMIF(值列; 条件列; "条件值" [; 条件列2; "条件值2" ...])
+                // 在当前卡片作用域行集内先按条件筛行，再对值列聚合；无 dims、scoped=true，走延迟求值每格一标量。
+                if (__CALC_COND_SCOPED_FUNCS[word]) {
+                    if (!tokens[p] || tokens[p].t !== 'col') throw new Error(word + '() 内第一个参数需要值列名');
+                    let aggCol = tokens[p++].v;
+                    let conds = [];
+                    while (tokens[p] && tokens[p].t === ';') {
+                        p++;
+                        if (!tokens[p] || tokens[p].t !== 'col') throw new Error(word + '() 的「;」后需要条件列名');
+                        let condCol = tokens[p++].v;
+                        if (!tokens[p] || tokens[p].t !== ';') throw new Error(word + '() 条件列名后需要「;」再接条件值');
+                        p++;
+                        if (!tokens[p] || (tokens[p].t !== 'str' && tokens[p].t !== 'num')) throw new Error(word + '() 的条件值请用引号包住，如 "Stock"');
+                        let condVal = tokens[p++].v;
+                        conds.push({ col: condCol, val: condVal });
+                    }
+                    if (!tokens[p] || tokens[p].t !== ')') throw new Error(word + '() 括号不匹配');
+                    p++;
+                    if (cols.indexOf(aggCol) < 0) throw new Error('聚合列「' + aggCol + '」不在可用列中');
+                    if (!conds.length) throw new Error(word + '() 至少需要一个「条件列; "条件值"」');
+                    for (let ci = 0; ci < conds.length; ci++) {
+                        if (cols.indexOf(conds[ci].col) < 0) throw new Error('条件列「' + conds[ci].col + '」不在可用列中');
+                    }
+                    let id = aggs.length;
+                    aggs.push({ id: id, func: __CALC_COND_SCOPED_FUNCS[word], scoped: true, col: aggCol, dims: [], conds: conds });
+                    return (row, store) => {
+                        let m = store ? store.get(id) : null;
+                        if (!m) return null;
+                        let v = m.get('');
+                        return (typeof v === 'number' && isFinite(v)) ? v : null;
+                    };
+                }
                 // 旧式聚合：SUM(列; 维度1, 维度2) / SSUM(列)
                 if (__CALC_AGG_FUNCS[word] || __CALC_SCOPED_FUNCS[word]) {
                     if (!tokens[p] || tokens[p].t !== 'col') throw new Error(word + '() 内需要列名');
@@ -14572,6 +14738,28 @@ function applyChartAnalyticsI18N() {
             let isNum = (a.func !== 'COUNT');
             let acc = new Map();
             (rows || []).forEach(r => {
+                // bak271：条件筛行（中英文显示名/剥离括号单位后等价亦命中，与局部筛选口径一致）
+                if (a.conds && a.conds.length) {
+                    for (let ci = 0; ci < a.conds.length; ci++) {
+                        let cd = a.conds[ci];
+                        let rv = r[cd.col], cv = cd.val;
+                        let rawR = (rv === null || rv === undefined) ? '' : String(rv).trim();
+                        let rawC = (cv === null || cv === undefined) ? '' : String(cv).trim();
+                        let hit = (rawR === rawC);
+                        if (!hit && typeof getMappedValue === 'function') {
+                            let zh = String(getMappedValue(rawR, 'zh') || '').trim();
+                            let en = String(getMappedValue(rawR, 'en') || '').trim();
+                            let strip = (typeof stripValueUnitSuffix === 'function') ? stripValueUnitSuffix : (x => x);
+                            hit = (rawC === zh || rawC === en || rawC === strip(zh) || rawC === strip(en));
+                            if (!hit && typeof buildFieldDisplayMap === 'function') {
+                                let mapZh = buildFieldDisplayMap(cd.col, 'zh'), mapEn = buildFieldDisplayMap(cd.col, 'en');
+                                if (mapZh && Object.prototype.hasOwnProperty.call(mapZh, rv)) hit = hit || (rawC === String(mapZh[rv]).trim() || rawC === strip(String(mapZh[rv]).trim()));
+                                if (mapEn && Object.prototype.hasOwnProperty.call(mapEn, rv)) hit = hit || (rawC === String(mapEn[rv]).trim() || rawC === strip(String(mapEn[rv]).trim()));
+                            }
+                        }
+                        if (!hit) return;
+                    }
+                }
                 let k = '';
                 if (a.dims.length) {
                     k = a.dims.map(dm => { let v = r[dm]; return (v === null || v === undefined) ? '' : String(v).trim(); }).join('\u0001');
@@ -14636,7 +14824,7 @@ function applyChartAnalyticsI18N() {
         return getCalcFieldDefs().filter(d => {
             let f = String(d.formula || '');
             if (!__scopedCalcCache.has(f)) {
-                __scopedCalcCache.set(f, /\b(?:SSUM|SAVG|SMAX|SMIN|SCOUNT)\s*\(/i.test(f));
+                __scopedCalcCache.set(f, /\b(?:SSUMIF|SAVGIF|SMAXIF|SMINIF|SCOUNTIF|SSUM|SAVG|SMAX|SMIN|SCOUNT)\s*\(/i.test(f));
             }
             return __scopedCalcCache.get(f);
         });
@@ -14820,7 +15008,12 @@ function applyChartAnalyticsI18N() {
             ['SAVG(', 'SAVG( · 作用域平均'],
             ['SMAX(', 'SMAX( · 作用域最大'],
             ['SMIN(', 'SMIN( · 作用域最小'],
-            ['SCOUNT(', 'SCOUNT( · 作用域计数']
+            ['SCOUNT(', 'SCOUNT( · 作用域计数'],
+            ['SSUMIF(', 'SSUMIF( · 作用域条件求和'],
+            ['SAVGIF(', 'SAVGIF( · 作用域条件平均'],
+            ['SMAXIF(', 'SMAXIF( · 作用域条件最大'],
+            ['SMINIF(', 'SMINIF( · 作用域条件最小'],
+            ['SCOUNTIF(', 'SCOUNTIF( · 作用域条件计数']
         ];
         let esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         let isEn = window.currentLang === 'en';
@@ -15719,6 +15912,7 @@ function applyChartAnalyticsI18N() {
         document.getElementById('chartMaPeriods').value = 3;
         document.getElementById('chartHistYears').value = 5;
         document.getElementById('chartStatYears').value = 5;
+        document.getElementById('chartRollQDays').value = 180;
         renderAnalyticsPills();
         setAnalyticsPillsSelectedValues(['none']);
         toggleCustomTime('chart'); toggleChartFields(); onChartYChange();
@@ -15772,6 +15966,7 @@ function applyChartAnalyticsI18N() {
         if (maLegendShortEl) maLegendShortEl.checked = !!c.maLegendShort;
         document.getElementById('chartHistYears').value = parseInt(c.histYears) || 5;
         document.getElementById('chartStatYears').value = parseInt(c.statYears) || 5;
+        document.getElementById('chartRollQDays').value = parseInt(c.rollQDays) || 180;
         document.getElementById('chartTargetValue').value = (c.targetValue === null || c.targetValue === undefined) ? '' : c.targetValue;
         toggleAnalyticsParams();
         let topNVal = c.topN || 'all';
@@ -15883,6 +16078,11 @@ function applyChartAnalyticsI18N() {
             statYears: (function() {
                 let n = parseInt(document.getElementById('chartStatYears').value);
                 return (isNaN(n) || n < 1) ? 5 : n;
+            })(),
+            rollQDays: (function() {
+                let el = document.getElementById('chartRollQDays');
+                let n = parseInt(el ? el.value : 180);
+                return (isNaN(n) || n < 2) ? 180 : Math.min(3650, n);
             })(),
             targetValue: (function() {
                 let el = document.getElementById('chartTargetValue');
@@ -18292,7 +18492,7 @@ function applyFmt2(opt) {
         var head = (arr[0].axisValueLabel != null && arr[0].axisValueLabel !== undefined) ? arr[0].axisValueLabel : arr[0].name;
         var lines = ['<div style="font-weight:600;margin-bottom:3px;">' + head + '</div>'];
         arr.forEach(function (p) {
-          if (p.seriesName === '__histRangeLower__' || p.seriesName === '__statBandLower__') return;
+          if (p.seriesName === '__histRangeLower__' || p.seriesName === '__statBandLower__' || (typeof p.seriesName === 'string' && /^(?:滚动\d+天分位带|Rolling \d+-day percentile band)$/.test(p.seriesName))) return;
           
           
           var bandMeta = null;
@@ -18348,7 +18548,7 @@ function normalizeLegendDisplay(option) {
   let STAT_BAND_LOWER = '__statBandLower__';
   let series = (option.series || []);
   if (!Array.isArray(series)) return;
-  let visibleNames = series.filter(s => s && s.name !== HIST_RANGE_LOWER && s.name !== STAT_BAND_LOWER).map(s => s.name);
+  let visibleNames = series.filter(s => s && s.name !== HIST_RANGE_LOWER && s.name !== STAT_BAND_LOWER && !s._noLegend && !(typeof s.name === 'string' && /^(?:滚动\d+天分位带|Rolling \d+-day percentile band)$/.test(s.name))).map(s => s.name);
   let hasPieLike = series.some(s => s && (s.type === 'pie' || s.type === 'treemap' || (typeof s.type === 'string' && s.type.indexOf('ring-') === 0)));
   if (!option.legend) option.legend = { show: true };
   function _forceHideLegend() {
