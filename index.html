@@ -9304,9 +9304,9 @@
             }
             if (!meta.some(v => v)) return null;
             let isEn = window.currentLang === 'en';
-            let name20 = isEn ? '20th Pct' : '20分位';
-            let name50 = isEn ? '50th Pct' : '50分位';
-            let name80 = isEn ? '80th Pct' : '80分位';
+            let name20 = isEn ? 'P20' : 'P20 分位';
+            let name50 = isEn ? 'P50' : 'P50 分位';
+            let name80 = isEn ? 'P80' : 'P80 分位';
             let bandName = (isEn ? 'Rolling ' : '滚动') + N + (isEn ? '-day percentile band' : '天分位带');
             let mkLine = (nm, color, dash) => ({
                 name: nm, type: 'line', data: nm === name20 ? p20 : (nm === name50 ? p50 : p80),
